@@ -154,11 +154,34 @@
     .btn, input, select { min-height: 42px; }
     .ppt-stage { padding: 14px; }
   }
-  footer { text-align: center; padding: 24px 20px; background: var(--green-dark); color: #d1fae5; font-size: 0.84rem; }
+  /* True Full-Screen PPT Presentation Mode */
+  body.ppt-mode { padding-bottom: 68px; }
+  .hero, section.ppt-section { display: none; min-height: calc(100vh - 122px); padding: 22px 20px 28px; }
+  .hero.deck-active, section.ppt-section.deck-active { display: block; animation: slideEnter 0.34s cubic-bezier(.22,.61,.36,1) both; }
+  .ppt-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 1200;
+    background: rgba(18, 55, 42, 0.96); backdrop-filter: blur(12px); color: #fff;
+    border-top: 2px solid #d97706; padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .ppt-bar-left { font-size: 0.82rem; font-weight: 700; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+  .ppt-bar-center { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 440px; justify-content: center; }
+  .ppt-bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; min-width: 80px; }
+  .ppt-bar-fill { height: 100%; background: linear-gradient(90deg, #4ade80, #fbbf24); width: 2.6%; transition: width 0.3s ease; }
+  .ppt-nav-btn {
+    background: #ffffff; color: var(--green-dark); border: none; border-radius: 999px;
+    padding: 7px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
+  }
+  .ppt-nav-btn:hover { background: #dcfce7; }
+  .ppt-nav-btn.gold { background: #d97706; color: #fff; }
+  .ppt-nav-btn.gold:hover { background: #b45309; }
+  .nav-links a.active-nav { color: var(--green-dark); background: var(--green-light); padding: 4px 10px; border-radius: 999px; }
+  @media (max-width: 720px) { .ppt-bar-left { display: none; } }
+  footer { display: none; }
   footer a { color: #fde68a; font-weight: 700; }
 </style>
 </head>
-<body>
+<body class="ppt-mode">
   <div id="landscapeGate" class="landscape-gate" role="dialog" aria-modal="true">
     <div class="rotate-icon">📱</div>
     <h2 style="font-size:1.45rem; color:#fde68a; margin-bottom:8px;">Rotate to Landscape Mode</h2>
@@ -179,11 +202,12 @@
       <a href="#soil" data-i18n="n_soil">7. Soil</a>
       <a href="#satellite" data-i18n="n_sat">8. Satellite Map</a>
       <a href="#water" data-i18n="n_wat">9. Water</a>
+      <a href="#references" data-i18n="n_ref">References</a>
       <button class="btn btn-outline" id="langBtn">தமிழ் / English</button>
     </div>
   </nav>
 
-  <header class="hero">
+  <header class="hero deck-active" id="cover">
     <div class="container">
       <div class="hero-grid">
         <div>
@@ -191,7 +215,8 @@
           <h1 data-i18n="hero_title">Complete Digital Farming Companion — From Soil to Market</h1>
           <p data-i18n="hero_sub">9 live agricultural intelligence tools powered by PlantVillage ML, Gemini AI, Copernicus Sentinel-2 satellites, Open-Meteo, Agmarknet mandi feeds, and ICAR soil science.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-            <a href="#doctor" class="btn" data-i18n="cta0">Scan Leaf Disease</a>
+            <button type="button" class="btn" id="startPptBtn" data-i18n="cta_start">Start Presentation →</button>
+            <a href="#doctor" class="btn btn-outline" data-i18n="cta0">Scan Leaf Disease</a>
             <a href="#mandi" class="btn btn-outline" data-i18n="cta1">Check Live Mandi Prices</a>
             <a href="#satellite" class="btn btn-outline" data-i18n="cta2">Scan Any Map Area</a>
           </div>
@@ -1406,6 +1431,16 @@
     </div>
   </section>
 
+  <div class="ppt-bar" id="pptBar">
+    <div class="ppt-bar-left" id="globalLabel">Cover • Cenmark Farming OS</div>
+    <div class="ppt-bar-center">
+      <button type="button" class="ppt-nav-btn" id="globalPrev">‹ Prev</button>
+      <div class="ppt-bar-track"><div class="ppt-bar-fill" id="globalBar"></div></div>
+      <span id="globalCounter" style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; font-weight:700; min-width:54px; text-align:center;">1 / 38</span>
+      <button type="button" class="ppt-nav-btn gold" id="globalNext">Next ›</button>
+    </div>
+    <button type="button" class="ppt-nav-btn" id="globalHome">Cover</button>
+  </div>
   <footer>
     <a href="https://cenmark.in/" target="_blank" rel="noopener">Cenmark Farming OS (cenmark.in)</a> • <span data-i18n="foot">Built for Tamil Nadu Farmers &amp; Investors</span>
   </footer>
@@ -1416,6 +1451,93 @@
     let lang = "en";
     let activeCrop = "tomato";
     let liveMandiPriceMap = {};
+
+    // Unified 38-Slide Full-Screen PPT Presentation Controller
+    const DECK_IDS = ["news", "doctor", "helper", "mandi", "crops", "weather", "soil", "satellite", "water"];
+    const SLIDES = [{ type: "cover", id: "cover", label: "Cover • Cenmark Farming OS" }];
+    DECK_IDS.forEach((did, dIdx) => {
+      ["01 Intro", "02 Problem & Solution", "03 Model & API", "04 Live Tool"].forEach((sName, sIdx) => {
+        SLIDES.push({ type: "deck", id: did, deckIdx: dIdx, slideIdx: sIdx, label: `0${dIdx+1} • ${sName}` });
+      });
+    });
+    SLIDES.push({ type: "ref", id: "references", label: "All References & Open-Source Links" });
+    let _curGlobal = 0;
+
+    function goGlobalSlide(idx) {
+      _curGlobal = Math.max(0, Math.min(SLIDES.length - 1, idx));
+      const cur = SLIDES[_curGlobal];
+      document.querySelectorAll(".hero, section.ppt-section").forEach(el => el.classList.remove("deck-active"));
+      document.querySelectorAll(".nav-links a").forEach(a => a.classList.remove("active-nav"));
+
+      if (cur.type === "cover") {
+        document.getElementById("cover").classList.add("deck-active");
+      } else if (cur.type === "ref") {
+        document.getElementById("references").classList.add("deck-active");
+        const rNav = document.querySelector('.nav-links a[href="#references"]');
+        if (rNav) rNav.classList.add("active-nav");
+      } else {
+        const sec = document.getElementById(cur.id);
+        sec.classList.add("deck-active");
+        const navA = document.querySelector(`.nav-links a[href="#${cur.id}"]`);
+        if (navA) navA.classList.add("active-nav");
+        const deck = sec.querySelector(".ppt-deck");
+        const tabs = [...deck.querySelectorAll(".slide-tab")];
+        const slides = [...deck.querySelectorAll(".ppt-slide")];
+        tabs.forEach((t, i) => t.classList.toggle("active", i === cur.slideIdx));
+        slides.forEach((s, i) => s.classList.toggle("active", i === cur.slideIdx));
+        deck.querySelector(".ppt-progress-bar").style.width = ((cur.slideIdx + 1) * 25) + "%";
+        deck.querySelector(".slide-counter").textContent = (cur.slideIdx + 1) + " / 4";
+        if (cur.id === "satellite" && cur.slideIdx === 3 && satMap) {
+          setTimeout(() => satMap.invalidateSize(), 120);
+        }
+      }
+      document.getElementById("globalLabel").textContent = cur.label;
+      document.getElementById("globalCounter").textContent = (_curGlobal + 1) + " / " + SLIDES.length;
+      document.getElementById("globalBar").style.width = (((_curGlobal + 1) / SLIDES.length) * 100).toFixed(1) + "%";
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    document.getElementById("dismissLandscapeBtn").onclick = () => document.getElementById("landscapeGate").classList.add("dismissed");
+    document.getElementById("globalPrev").onclick = () => goGlobalSlide(_curGlobal - 1);
+    document.getElementById("globalNext").onclick = () => goGlobalSlide(_curGlobal + 1);
+    document.getElementById("globalHome").onclick = () => goGlobalSlide(0);
+    document.getElementById("startPptBtn").onclick = () => goGlobalSlide(1);
+
+    document.querySelectorAll(".ppt-deck").forEach(deck => {
+      const did = deck.dataset.deck;
+      const base = 1 + DECK_IDS.indexOf(did) * 4;
+      deck.querySelectorAll(".slide-tab").forEach(t => t.onclick = () => goGlobalSlide(base + (+t.dataset.slide)));
+      deck.querySelector(".prev-slide").onclick = () => goGlobalSlide(_curGlobal - 1);
+      deck.querySelector(".next-slide").onclick = () => goGlobalSlide(_curGlobal + 1);
+      const jl = deck.querySelector(".jump-live-btn");
+      if (jl) jl.onclick = () => goGlobalSlide(base + 3);
+      const ns = deck.querySelector(".next-slide-inline");
+      if (ns) ns.onclick = () => goGlobalSlide(base + 1);
+    });
+
+    document.querySelectorAll('.nav-links a, .hero a[href^="#"]').forEach(a => {
+      a.addEventListener("click", e => {
+        const h = a.getAttribute("href");
+        if (!h || !h.startsWith("#")) return;
+        e.preventDefault();
+        const tid = h.slice(1);
+        if (tid === "references") { goGlobalSlide(SLIDES.length - 1); return; }
+        const dIdx = DECK_IDS.indexOf(tid);
+        if (dIdx >= 0) goGlobalSlide(1 + dIdx * 4);
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.key === "ArrowRight") goGlobalSlide(_curGlobal + 1);
+      else if (e.key === "ArrowLeft") goGlobalSlide(_curGlobal - 1);
+    });
+    let _touchX = 0;
+    document.addEventListener("touchstart", e => { _touchX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].screenX - _touchX;
+      if (Math.abs(dx) > 65) goGlobalSlide(_curGlobal + (dx < 0 ? 1 : -1));
+    }, { passive: true });
 
     function formatMd(raw) {
       const esc = String(raw || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -1697,11 +1819,14 @@
     };
 
     // 5. Zoomable Leaflet Map — Select ANY Specific Area (Click or Current Viewport!)
-    const satMap = L.map("satMap").setView([9.93, 78.12], 13);
+    let satMap = null;
+    try {
+      satMap = L.map("satMap").setView([9.93, 78.12], 13);
     const esriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri World Imagery" });
     const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "OpenStreetMap" });
     esriSat.addTo(satMap);
-    L.control.layers({ "Aerial Satellite (Zoomable)": esriSat, "Streets & Villages (OSM)": osmLayer }).addTo(satMap);
+      L.control.layers({ "Aerial Satellite (Zoomable)": esriSat, "Streets & Villages (OSM)": osmLayer }).addTo(satMap);
+    } catch (e) { console.warn("Leaflet init:", e); }
     let ndviOverlay = null;
     let areaRect = null;
     let placeMarker = null;
@@ -2184,36 +2309,7 @@
     document.getElementById("langBtn").onclick = () => {
       lang = lang === "en" ? "ta" : "en";
       applyLang();
-      // PPT 4-Slide Presentation Deck Controller + Mobile Landscape Dismiss
-    document.getElementById("dismissLandscapeBtn").onclick = () => {
-      document.getElementById("landscapeGate").classList.add("dismissed");
-    };
-    document.querySelectorAll(".ppt-deck").forEach(deck => {
-      const tabs = [...deck.querySelectorAll(".slide-tab")];
-      const slides = [...deck.querySelectorAll(".ppt-slide")];
-      const bar = deck.querySelector(".ppt-progress-bar");
-      const counter = deck.querySelector(".slide-counter");
-      let cur = 0;
-      function go(idx) {
-        cur = (idx + slides.length) % slides.length;
-        tabs.forEach((t, i) => t.classList.toggle("active", i === cur));
-        slides.forEach((s, i) => s.classList.toggle("active", i === cur));
-        bar.style.width = ((cur + 1) * 25) + "%";
-        counter.textContent = (cur + 1) + " / " + slides.length;
-        if (deck.dataset.deck === "satellite" && cur === 3 && typeof satMap !== "undefined") {
-          setTimeout(() => satMap.invalidateSize(), 120);
-        }
-      }
-      tabs.forEach(t => t.onclick = () => go(+t.dataset.slide));
-      deck.querySelector(".prev-slide").onclick = () => go(cur - 1);
-      deck.querySelector(".next-slide").onclick = () => go(cur + 1);
-      const jl = deck.querySelector(".jump-live-btn");
-      if (jl) jl.onclick = () => go(3);
-      const ns = deck.querySelector(".next-slide-inline");
-      if (ns) ns.onclick = () => go(1);
-    });
-
-    renderSoil();
+      renderSoil();
       renderCrop(false);
       renderWater();
       if (window._lastDaily) renderWeather(window._lastDaily);
