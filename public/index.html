@@ -158,6 +158,7 @@
   body.ppt-mode { padding-bottom: 68px; }
   .hero, section.ppt-section { display: none; min-height: calc(100vh - 122px); padding: 22px 20px 28px; }
   .hero.deck-active, section.ppt-section.deck-active { display: block; animation: slideEnter 0.34s cubic-bezier(.22,.61,.36,1) both; }
+  #langGateSlide.deck-active { display: flex !important; }
   .ppt-bar {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 1200;
     background: rgba(18, 55, 42, 0.96); backdrop-filter: blur(12px); color: #fff;
@@ -190,24 +191,30 @@
     </p>
     <button type="button" id="dismissLandscapeBtn" class="btn" style="background:#d97706;">Continue in Portrait Anyway</button>
   </div>
-  <nav class="nav">
-    <a href="https://cenmark.in/" target="_blank" rel="noopener" class="nav-brand"><span class="dot"></span> <span data-i18n="brand">Cenmark Farming OS</span></a>
-    <div class="nav-links">
-      <a href="#news" data-i18n="n_news">1. News</a>
-      <a href="#doctor" data-i18n="n_doc">2. Crop Doctor</a>
-      <a href="#helper" data-i18n="n_ai">3. Farm Doctor</a>
-      <a href="#mandi" data-i18n="n_mkt">4. Mandi</a>
-      <a href="#crops" data-i18n="n_crop">5. Crops &amp; ML</a>
-      <a href="#weather" data-i18n="n_wx">6. Weather</a>
-      <a href="#soil" data-i18n="n_soil">7. Soil</a>
-      <a href="#satellite" data-i18n="n_sat">8. Satellite Map</a>
-      <a href="#water" data-i18n="n_wat">9. Water</a>
-      <a href="#references" data-i18n="n_ref">References</a>
-      <button class="btn btn-outline" id="langBtn">தமிழ் / English</button>
-    </div>
-  </nav>
 
-  <header class="hero deck-active" id="cover">
+    <section id="langGateSlide" class="ppt-section deck-active" style="min-height:calc(100vh - 68px); display:none; align-items:center; justify-content:center;">
+    <div class="container" style="max-width:780px; text-align:center;">
+      <div class="card" style="padding:36px 28px; border-radius:24px; background:radial-gradient(circle at top right, #ecfdf5 0%, #ffffff 70%);">
+        <span class="pill-tag">CENMARK.IN • TAMIL NADU SMART FARMING OS</span>
+        <h1 style="font-size:clamp(1.7rem, 3.4vw, 2.5rem); color:var(--green-dark); margin:8px 0 10px;">Choose Your Preferred Language<br><span style="font-size:0.78em; color:var(--green);">உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்</span></h1>
+        <p style="color:var(--muted); max-width:540px; margin:0 auto 24px;">Select English or Tamil to launch the 9-feature Smart Agriculture PPT presentation.</p>
+        <div class="grid-2" style="gap:16px; max-width:600px; margin:0 auto;">
+          <button type="button" id="pickEnBtn" class="card" style="cursor:pointer; text-align:left; border:2px solid var(--green-dark); background:#faf8f3;">
+            <span class="model-tag">English</span>
+            <h3 style="color:var(--green-dark); font-size:1.25rem; margin-bottom:4px;">Continue in English →</h3>
+            <p style="font-size:0.84rem; color:var(--muted); margin:0;">Full presentation, ML models, APIs &amp; live farm tools in English.</p>
+          </button>
+          <button type="button" id="pickTaBtn" class="card" style="cursor:pointer; text-align:left; border:2px solid var(--gold); background:#fffaf0;">
+            <span class="model-tag gold">தமிழ் (Tamil)</span>
+            <h3 style="color:var(--green-dark); font-size:1.25rem; margin-bottom:4px;">தமிழில் தொடரவும் →</h3>
+            <p style="font-size:0.84rem; color:var(--muted); margin:0;">தமிழ்நாடு விவசாயிகளுக்கான முழுமையான தமிழ் வழிகாட்டி.</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <header class="hero" id="cover">
     <div class="container">
       <div class="hero-grid">
         <div>
@@ -312,8 +319,8 @@
                 <h3 class="slide-h3">Live Farming News & Advisories</h3>
                 <ul class="ppt-list"><li>On-demand loading keeps the dashboard fast until you click Get Live News.</li><li>Cascading Country → District filter lets farmers track local or national policies.</li><li>Verified headlines from TNAU, ICAR, PIB India, and regional newsrooms.</li></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
-                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
                 </div>
               </div>
               <div class="photo-frame slide-photo">
@@ -428,8 +435,8 @@
                 <h3 class="slide-h3">Crop Doctor (ML Classifier + Vision AI)</h3>
                 <ul class="ppt-list"><li>Empty drag-and-drop scanner with 6 real PlantVillage diseased & healthy leaf samples.</li><li>Option 1 runs instant offline-capable PlantVillage 5-feature ML classification.</li><li>Option 2 sends the leaf photo to Gemini Vision AI for detailed CIB&RC next steps.</li></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
-                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
                 </div>
               </div>
               <div class="photo-frame slide-photo">
@@ -575,8 +582,8 @@
                 <h3 class="slide-h3">Farm Doctor (English / தமிழ்)</h3>
                 <ul class="ppt-list"><li>Zero technical jargon — designed specifically for quick field use by farmers.</li><li>5 instant quick-question pills cover fertilizer, leaf curl, water, red soil, and storage.</li><li>Automatically responds in English or Tamil based on the active language mode.</li></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
-                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
                 </div>
               </div>
               <div class="photo-frame slide-photo">
@@ -686,8 +693,8 @@
                 <h3 class="slide-h3">Live Mandi Market Prices (Real Data Only)</h3>
                 <ul class="ppt-list"><li>Displays only real government market records — zero synthetic or demo numbers.</li><li>Filter by any of the 38 Tamil Nadu districts and key vegetables/crops.</li><li>Automatically syncs live ₹/kg modal prices straight into Section 5's Income Predictor.</li></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
-                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
                 </div>
               </div>
               <div class="photo-frame slide-photo">
@@ -812,8 +819,8 @@
                 <h3 class="slide-h3">Crops, 120-Day Plan & Live Market + ML Income</h3>
                 <ul class="ppt-list"><li>Filter crops by Vegetables, Fruits, or Spices & Cash crops in one click.</li><li>Sort dynamically by Highest Income/Acre, Fastest Harvest, Water Saver, or Drip Gain.</li><li>Click 'Predict ML Harvest & Income' to combine climate stress, drip yield, and live mandi rates.</li></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
-                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
                 </div>
               </div>
               <div class="photo-frame slide-photo">
@@ -943,8 +950,8 @@
                 <h3 class="slide-h3">Weather & Climate Forecast (On-Demand)</h3>
                 <ul class="ppt-list"><li>Clean on-demand loading — results appear only after clicking Get Live Weather or NASA Solar.</li><li>Displays 3-day Tmax, precipitation (mm), and smart drip irrigation advice.</li><li>Automatically feeds live ET0 and rainfall into Section 9's FAO-56 water calculator.</li></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
-                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
                 </div>
               </div>
               <div class="photo-frame slide-photo">
@@ -1050,8 +1057,8 @@
                 <h3 class="slide-h3">Soil Health & IoT Land Intelligence</h3>
                 <ul class="ppt-list"><li>Inspect dominant soil groups (Red Sandy Loam, Black Clay, Alluvial) across 38 TN districts.</li><li>Simulate live ESP32/LoRaWAN IoT NPK sensor readings or enter your Soil Health Card values.</li><li>Predicts Soil Health Score (0–100), exact Urea/DAP/MOP kg/acre, amendments, and Top-3 crops.</li></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
-                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
                 </div>
               </div>
               <div class="photo-frame slide-photo">
@@ -1170,8 +1177,8 @@
                 <h3 class="slide-h3">Zoomable Satellite Field Map (Smart Search)</h3>
                 <ul class="ppt-list"><li>Smart autocomplete search bar (Photon + Nominatim + raw lat,lon) jumps to any village or farm.</li><li>Click anywhere on the map or scan the current viewport at 10m Sentinel-2 resolution.</li><li>Separates crops (Green/Yellow), bare soil (Brown), rivers/lakes (Blue), and roads/buildings (Gray).</li></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
-                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
                 </div>
               </div>
               <div class="photo-frame slide-photo">
@@ -1296,8 +1303,8 @@
                 <h3 class="slide-h3">Smart Water Saving & Borewell Salinity (FAO-56)</h3>
                 <ul class="ppt-list"><li>Adjusts daily water by crop growth stage (Initial, Mid-Season, Late) and soil texture.</li><li>Syncs with live Open-Meteo ET0 and deducts effective rainfall automatically.</li><li>Calculates FAO-29 salinity leaching extra % and exact borewell pump runtime (hrs:mins/acre).</li></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
-                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
                 </div>
               </div>
               <div class="photo-frame slide-photo">
@@ -1436,10 +1443,10 @@
     <div class="ppt-bar-center">
       <button type="button" class="ppt-nav-btn" id="globalPrev">‹ Prev</button>
       <div class="ppt-bar-track"><div class="ppt-bar-fill" id="globalBar"></div></div>
-      <span id="globalCounter" style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; font-weight:700; min-width:54px; text-align:center;">1 / 38</span>
+      <span id="globalCounter" style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; font-weight:700; min-width:54px; text-align:center;">1 / 39</span>
       <button type="button" class="ppt-nav-btn gold" id="globalNext">Next ›</button>
     </div>
-    <button type="button" class="ppt-nav-btn" id="globalHome">Cover</button>
+    <div style="display:flex; gap:8px; align-items:center;"><button type="button" class="ppt-nav-btn" id="langBtn">தமிழ் / English</button><button type="button" class="ppt-nav-btn" id="globalHome">Cover</button></div>
   </div>
   <footer>
     <a href="https://cenmark.in/" target="_blank" rel="noopener">Cenmark Farming OS (cenmark.in)</a> • <span data-i18n="foot">Built for Tamil Nadu Farmers &amp; Investors</span>
@@ -1454,7 +1461,10 @@
 
     // Unified 38-Slide Full-Screen PPT Presentation Controller
     const DECK_IDS = ["news", "doctor", "helper", "mandi", "crops", "weather", "soil", "satellite", "water"];
-    const SLIDES = [{ type: "cover", id: "cover", label: "Cover • Cenmark Farming OS" }];
+    const SLIDES = [
+      { type: "lang", id: "langGateSlide", label: "Welcome • Choose Language" },
+      { type: "cover", id: "cover", label: "Cover • Cenmark Farming OS" }
+    ];
     DECK_IDS.forEach((did, dIdx) => {
       ["01 Intro", "02 Problem & Solution", "03 Model & API", "04 Live Tool"].forEach((sName, sIdx) => {
         SLIDES.push({ type: "deck", id: did, deckIdx: dIdx, slideIdx: sIdx, label: `0${dIdx+1} • ${sName}` });
@@ -1469,7 +1479,9 @@
       document.querySelectorAll(".hero, section.ppt-section").forEach(el => el.classList.remove("deck-active"));
       document.querySelectorAll(".nav-links a").forEach(a => a.classList.remove("active-nav"));
 
-      if (cur.type === "cover") {
+      if (cur.type === "lang") {
+        document.getElementById("langGateSlide").classList.add("deck-active");
+      } else if (cur.type === "cover") {
         document.getElementById("cover").classList.add("deck-active");
       } else if (cur.type === "ref") {
         document.getElementById("references").classList.add("deck-active");
@@ -1500,12 +1512,14 @@
     document.getElementById("dismissLandscapeBtn").onclick = () => document.getElementById("landscapeGate").classList.add("dismissed");
     document.getElementById("globalPrev").onclick = () => goGlobalSlide(_curGlobal - 1);
     document.getElementById("globalNext").onclick = () => goGlobalSlide(_curGlobal + 1);
-    document.getElementById("globalHome").onclick = () => goGlobalSlide(0);
-    document.getElementById("startPptBtn").onclick = () => goGlobalSlide(1);
+    document.getElementById("globalHome").onclick = () => goGlobalSlide(1);
+    document.getElementById("startPptBtn").onclick = () => goGlobalSlide(2);
+    document.getElementById("pickEnBtn").onclick = () => { lang = "en"; applyLang(); renderSoil(); renderCrop(false); renderWater(); goGlobalSlide(1); };
+    document.getElementById("pickTaBtn").onclick = () => { lang = "ta"; applyLang(); renderSoil(); renderCrop(false); renderWater(); goGlobalSlide(1); };
 
     document.querySelectorAll(".ppt-deck").forEach(deck => {
       const did = deck.dataset.deck;
-      const base = 1 + DECK_IDS.indexOf(did) * 4;
+      const base = 2 + DECK_IDS.indexOf(did) * 4;
       deck.querySelectorAll(".slide-tab").forEach(t => t.onclick = () => goGlobalSlide(base + (+t.dataset.slide)));
       deck.querySelector(".prev-slide").onclick = () => goGlobalSlide(_curGlobal - 1);
       deck.querySelector(".next-slide").onclick = () => goGlobalSlide(_curGlobal + 1);
@@ -1523,7 +1537,7 @@
         const tid = h.slice(1);
         if (tid === "references") { goGlobalSlide(SLIDES.length - 1); return; }
         const dIdx = DECK_IDS.indexOf(tid);
-        if (dIdx >= 0) goGlobalSlide(1 + dIdx * 4);
+        if (dIdx >= 0) goGlobalSlide(2 + dIdx * 4);
       });
     });
 
