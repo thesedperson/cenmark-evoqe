@@ -140,8 +140,17 @@
             <button class="pill" data-mode="country">Country Based</button>
             <button class="pill" data-mode="district">District Based</button>
           </div>
-          <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
-            <select id="newsDistSelect" style="flex:1; margin:0; display:none;"></select>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <select id="newsCountrySelect" style="flex:1; min-width:130px; margin:0; display:none;">
+              <option value="India|IN" selected>India (IN)</option>
+              <option value="United States|US">United States (US)</option>
+              <option value="United Kingdom|GB">United Kingdom (UK)</option>
+              <option value="Australia|AU">Australia (AU)</option>
+              <option value="Kenya|KE">Kenya (KE)</option>
+              <option value="Brazil|BR">Brazil (BR)</option>
+              <option value="Japan|JP">Japan (JP)</option>
+            </select>
+            <select id="newsDistSelect" style="flex:1; min-width:150px; margin:0; display:none;"></select>
             <button class="btn" id="refreshNewsBtn" data-i18n="btn_news">Get Live News</button>
           </div>
           <div id="newsList" style="font-size:0.86rem; color:var(--muted);">Click <strong>Get Live News</strong> above to load live farming advisories.</div>
@@ -555,13 +564,41 @@
         .replace(/(<br>){2,}/g, "<br>");
     }
 
-    // 1. Live News (Only displays when button clicked; supports Latest, Popular, Country, District)
+    // 1. Live News (Only displays when button clicked; Country -> District cascading)
     let _newsMode = "latest";
     let _newsLoaded = false;
+    const COUNTRY_DISTRICTS = {
+      "India": null,
+      "United States": ["California Central Valley", "Iowa", "Texas", "Nebraska", "Kansas"],
+      "United Kingdom": ["Lincolnshire", "East Anglia", "Yorkshire", "Devon", "Kent"],
+      "Australia": ["Murray-Darling NSW", "Queensland", "Victoria", "Western Australia"],
+      "Kenya": ["Nakuru", "Kiambu", "Nyeri", "Uasin Gishu", "Kisumu"],
+      "Brazil": ["Mato Grosso", "Parana", "Sao Paulo", "Minas Gerais"],
+      "Japan": ["Hokkaido", "Niigata", "Nagano", "Kumamoto"]
+    };
+    function populateNewsDistricts() {
+      const [country] = (document.getElementById("newsCountrySelect").value || "India|IN").split("|");
+      const sel = document.getElementById("newsDistSelect");
+      sel.innerHTML = "";
+      if (country === "India") {
+        DATA.districts.forEach(d => {
+          const o = document.createElement("option");
+          o.value = d.name_en; o.textContent = `${d.name_en} (${d.name_ta})`;
+          if (d.district_id === "madurai") o.selected = true;
+          sel.appendChild(o);
+        });
+      } else {
+        (COUNTRY_DISTRICTS[country] || [country]).forEach(r => {
+          const o = document.createElement("option");
+          o.value = r; o.textContent = r;
+          sel.appendChild(o);
+        });
+      }
+    }
     function renderNews(articles) {
       const box = document.getElementById("newsList");
       if (!articles || !articles.length) {
-        box.innerHTML = `<div style="color:var(--muted); padding:8px 0;">No articles matched this filter. Try "Latest" or "Country Based".</div>`;
+        box.innerHTML = `<div style="color:var(--muted); padding:8px 0;">No articles matched this filter. Try another country or "Latest".</div>`;
         return;
       }
       box.innerHTML = articles.slice(0, 6).map(n => `
@@ -569,10 +606,11 @@
     }
     async function loadLiveNews() {
       const box = document.getElementById("newsList");
+      const [country, gl] = (document.getElementById("newsCountrySelect").value || "India|IN").split("|");
       const dist = document.getElementById("newsDistSelect").value || "Madurai";
-      box.innerHTML = `<div style="color:var(--green); font-weight:600; padding:8px 0;">Fetching live ${_newsMode} news...</div>`;
+      box.innerHTML = `<div style="color:var(--green); font-weight:600; padding:8px 0;">Fetching live ${_newsMode} news (${country}${_newsMode === "district" ? " • " + dist : ""})...</div>`;
       try {
-        const j = await (await fetch(`/api/news?mode=${encodeURIComponent(_newsMode)}&district=${encodeURIComponent(dist)}`)).json();
+        const j = await (await fetch(`/api/news?mode=${encodeURIComponent(_newsMode)}&country=${encodeURIComponent(country)}&gl=${encodeURIComponent(gl)}&district=${encodeURIComponent(dist)}`)).json();
         _newsLoaded = true;
         renderNews(j.articles || []);
       } catch (e) {
@@ -583,9 +621,14 @@
       document.querySelectorAll("#newsSortPills .pill").forEach(x => x.classList.remove("active"));
       p.classList.add("active");
       _newsMode = p.dataset.mode;
+      document.getElementById("newsCountrySelect").style.display = (_newsMode === "country" || _newsMode === "district") ? "block" : "none";
       document.getElementById("newsDistSelect").style.display = _newsMode === "district" ? "block" : "none";
       if (_newsLoaded) loadLiveNews();
     });
+    document.getElementById("newsCountrySelect").onchange = () => {
+      populateNewsDistricts();
+      if (_newsLoaded) loadLiveNews();
+    };
     document.getElementById("refreshNewsBtn").onclick = loadLiveNews;
     document.getElementById("newsDistSelect").onchange = () => { if (_newsLoaded && _newsMode === "district") loadLiveNews(); };
 
@@ -594,7 +637,6 @@
     const soilDist = document.getElementById("soilDistSelect");
     const satDist = document.getElementById("satDistSelect");
     const mandiDist = document.getElementById("mandiDistSelect");
-    const newsDist = document.getElementById("newsDistSelect");
     DATA.districts.forEach(d => {
       const txt = `${d.name_en} (${d.name_ta})`;
       [wxDist, soilDist, satDist].forEach(sel => {
@@ -606,11 +648,8 @@
       const om = document.createElement("option");
       om.value = d.name_en; om.textContent = txt;
       mandiDist.appendChild(om);
-      const on = document.createElement("option");
-      on.value = d.name_en; on.textContent = txt;
-      if (d.district_id === "madurai") on.selected = true;
-      newsDist.appendChild(on);
     });
+    populateNewsDistricts();
 
     // 2. Mandi Prices (Pill sort buttons + Live price sync to Crop Calculator)
     let _mandiRecords = [];

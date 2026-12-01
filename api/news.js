@@ -1,17 +1,22 @@
 export default async function handler(req, res) {
   try {
     const mode = String(req.query.mode || "latest").toLowerCase();
+    const country = String(req.query.country || "India").trim();
+    const gl = String(req.query.gl || "IN").toUpperCase();
     const district = String(req.query.district || "Madurai").trim();
+    const hl = gl === "US" ? "en-US" : gl === "GB" ? "en-GB" : gl === "AU" ? "en-AU" : gl === "KE" ? "en-KE" : "en-IN";
+    const ceid = `${gl}:en`;
+
     let query = 'TNAU OR "Tamil Nadu agriculture" OR ICAR when:3d';
     if (mode === "popular") {
-      query = '"Tamil Nadu agriculture" OR ICAR OR "PM-KISAN" OR "MSP crop" when:14d';
+      query = `"${country}" AND (agriculture OR farming OR "crop price" OR agri) when:14d`;
     } else if (mode === "country") {
-      query = '"India agriculture" OR "Ministry of Agriculture" OR ICAR OR NABARD when:7d';
+      query = `"${country}" AND (agriculture OR "Ministry of Agriculture" OR farmers OR irrigation OR harvest) when:7d`;
     } else if (mode === "district") {
-      query = `"${district}" AND (agriculture OR farmer OR crop OR irrigation OR harvest) when:30d`;
+      query = `"${district}" AND "${country}" AND (agriculture OR farmer OR crop OR irrigation OR harvest) when:30d`;
     }
     const q = encodeURIComponent(query);
-    const r = await fetch(`https://news.google.com/rss/search?q=${q}&hl=en-IN&gl=IN&ceid=IN:en`, {
+    const r = await fetch(`https://news.google.com/rss/search?q=${q}&hl=${hl}&gl=${gl}&ceid=${ceid}`, {
       headers: { "User-Agent": "Mozilla/5.0 (compatible; CenmarkFarmingOS/1.0)" },
     });
     const xml = await r.text();
