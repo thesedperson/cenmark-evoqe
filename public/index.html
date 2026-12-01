@@ -412,6 +412,19 @@
     let activeCrop = "tomato";
     let liveMandiPriceMap = {};
 
+    function formatMd(raw) {
+      const esc = String(raw || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return esc
+        .replace(/^---+\s*$/gm, "")
+        .replace(/^#(1, 4)\s+(.+)$/gm, "<div style='font-weight:800; color:#14532d; margin:10px 0 4px; font-size:0.96rem;'>$1</div>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/^\*\s+(.+)$/gm, "<div style='margin:3px 0 3px 12px;'>• $1</div>")
+        .replace(/
+(2,)/g, "<br>")
+        .replace(/
+/g, " ");
+    }
+
     // 1. Live News
     function renderNews(articles) {
       document.getElementById("newsList").innerHTML = (articles || []).slice(0, 6).map(n => `
@@ -731,7 +744,8 @@
       try {
         const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: "Explain in simple farmer-friendly words what is on this crop leaf and safe CIB&RC next steps.", imageBase64: imgB64 }) });
         const j = await r.json();
-        out.innerHTML = `<strong>Option 2 — Gemini 3.8 Flash Vision AI:</strong><br>` + (j.text || (typeof j.error === "string" ? j.error : JSON.stringify(j, null, 2)));
+        const msg = j.text ? formatMd(j.text) : (typeof j.error === "string" ? j.error : JSON.stringify(j));
+        out.innerHTML = `<strong>Option 2 — Gemini AI Vision:</strong><div style="margin-top:6px;">${msg}</div>`;
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     };
 
@@ -744,7 +758,7 @@
       try {
         const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: `Answer in simple, friendly words (${lang === "ta" ? "in Tamil" : "in English"}) for a Tamil Nadu farmer: ${q}` }) });
         const j = await r.json();
-        out.textContent = j.text || (typeof j.error === "string" ? j.error : JSON.stringify(j, null, 2));
+        out.innerHTML = j.text ? formatMd(j.text) : (typeof j.error === "string" ? j.error : JSON.stringify(j));
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     }
     document.getElementById("askGeminiBtn").onclick = () => runFarmDoctor(document.getElementById("aiPrompt").value.trim());
