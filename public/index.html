@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cenmark Farming OS — Simple Smart Farming (cenmark.in)</title>
+<title>Cenmark Farming OS — Smart Agriculture Platform (cenmark.in)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
     --bg: #ffffff; --bg-soft: #f3faf5; --card: #ffffff;
@@ -13,81 +15,74 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; overflow-x: hidden; }
   .nav {
-    position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border); padding: 12px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    position: sticky; top: 0; z-index: 1000; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
   }
-  .nav-brand { font-weight: 800; font-size: 1.08rem; color: var(--green-dark); display: flex; align-items: center; gap: 9px; text-decoration: none; }
-  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-light); }
-  .nav-links { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+  .nav-brand { font-weight: 800; font-size: 1.05rem; color: var(--green-dark); display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-light); }
+  .nav-links { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
   .nav-links a:hover { color: var(--green); }
   .btn {
-    background: var(--green); color: #fff; border: none; padding: 10px 18px; border-radius: 999px;
-    font-weight: 600; cursor: pointer; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--green); color: #fff; border: none; padding: 9px 16px; border-radius: 999px;
+    font-weight: 600; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
   }
   .btn:hover { background: #15803d; }
   .btn-outline { background: #fff; color: var(--green-dark); border: 1.5px solid var(--border-strong); }
   .btn-outline:hover { background: var(--green-light); }
   .container { max-width: 1160px; margin: 0 auto; width: 100%; }
-  .hero { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); padding: 44px 20px 36px; border-bottom: 1px solid var(--border); }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center; }
-  .pill-tag { display: inline-block; padding: 5px 13px; border-radius: 999px; background: var(--green-light); color: var(--green-dark); font-size: 0.8rem; font-weight: 700; margin-bottom: 12px; }
-  .hero h1 { font-size: clamp(1.9rem, 3.8vw, 2.85rem); line-height: 1.15; color: var(--green-dark); margin-bottom: 12px; }
-  .hero p { color: var(--muted); font-size: 1rem; margin-bottom: 20px; }
-  .photo-frame { width: 100%; border-radius: 20px; overflow: hidden; border: 2px solid var(--border-strong); box-shadow: 0 14px 30px rgba(20, 83, 45, 0.1); position: relative; background: #ecfdf5; }
-  .photo-frame img { width: 100%; height: 300px; object-fit: cover; display: block; transition: transform 0.5s ease; }
-  .photo-frame.sm img { height: 220px; }
-  .photo-frame:hover img { transform: scale(1.04); }
-  .photo-badge { position: absolute; bottom: 12px; left: 12px; background: rgba(255,255,255,0.94); color: var(--green-dark); font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-strong); }
-  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-top: 26px; }
-  .kpi { background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
-  .kpi .v { font-size: 1.85rem; font-weight: 800; color: var(--green); }
-  .kpi .l { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
-  section { padding: 48px 20px; }
+  .hero { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); padding: 36px 20px 28px; border-bottom: 1px solid var(--border); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: center; }
+  .pill-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--green-light); color: var(--green-dark); font-size: 0.78rem; font-weight: 700; margin-bottom: 10px; }
+  .hero h1 { font-size: clamp(1.85rem, 3.6vw, 2.7rem); line-height: 1.15; color: var(--green-dark); margin-bottom: 10px; }
+  .hero p { color: var(--muted); font-size: 0.98rem; margin-bottom: 18px; }
+  .photo-frame { width: 100%; border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border-strong); position: relative; background: #ecfdf5; }
+  .photo-frame img { width: 100%; height: 260px; object-fit: cover; display: block; }
+  .photo-frame.sm img { height: 190px; }
+  .photo-badge { position: absolute; bottom: 10px; left: 10px; background: rgba(255,255,255,0.94); color: var(--green-dark); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 20px; }
+  .kpi { background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
+  .kpi .v { font-size: 1.65rem; font-weight: 800; color: var(--green); }
+  .kpi .l { font-size: 0.8rem; color: var(--muted); }
+  section { padding: 36px 20px; }
   section.alt { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .sec-title { font-size: 1.65rem; font-weight: 800; color: var(--green-dark); margin-bottom: 6px; }
-  .sec-sub { color: var(--muted); margin-bottom: 22px; max-width: 720px; font-size: 0.96rem; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
-  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 6px 20px rgba(20, 83, 45, 0.05); }
-  select, input[type="number"], input[type="text"], input[type="password"], textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); font-size: 0.94rem; margin: 6px 0 14px; }
-  .bar-wrap { margin: 10px 0; }
-  .bar-head { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
-  .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); border-radius: 999px; transition: width 0.5s ease; }
-  .wx-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-  .wx-box { background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
-  .wx-box .d { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-  .wx-box .t { font-size: 1.3rem; font-weight: 800; color: var(--green-dark); margin: 4px 0; }
-  .wx-box .m { font-size: 0.78rem; color: var(--muted); }
-  .crop-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-  .pill { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: #fff; color: var(--green-dark); cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+  .sec-title { font-size: 1.45rem; font-weight: 800; color: var(--green-dark); margin-bottom: 4px; }
+  .sec-sub { color: var(--muted); margin-bottom: 18px; max-width: 780px; font-size: 0.92rem; }
+  .grid-2 { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 20px; align-items: start; }
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(20, 83, 45, 0.04); }
+  .model-tag { display: inline-block; background: #ecfdf5; color: var(--green-dark); border: 1px solid var(--border-strong); padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; }
+  .model-list { margin: 10px 0 0 18px; font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+  select, input[type="number"], input[type="text"], input[type="range"], textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); font-size: 0.9rem; margin: 6px 0 12px; }
+  .bar-wrap { margin: 8px 0; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 3px; }
+  .bar-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); border-radius: 999px; transition: width 0.45s ease; }
+  .wx-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .wx-box { background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+  .wx-box .d { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .wx-box .t { font-size: 1.2rem; font-weight: 800; color: var(--green-dark); margin: 3px 0; }
+  .wx-box .m { font-size: 0.76rem; color: var(--muted); }
+  .crop-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .pill { padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: #fff; color: var(--green-dark); cursor: pointer; font-size: 0.82rem; font-weight: 600; }
   .pill.active, .pill:hover { background: var(--green); color: #fff; border-color: var(--green); }
-  .key-box { background: #fffbeb; border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 12px; margin: 12px 0; }
-  .key-box label { font-size: 0.82rem; color: #92400e; font-weight: 700; display: block; }
-  .key-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
-  .key-row input { margin: 0; flex: 1; }
-  details.guide { margin-top: 8px; font-size: 0.82rem; color: #78350f; }
-  details.guide summary { cursor: pointer; font-weight: 700; }
-  details.guide ol { margin: 6px 0 0 18px; line-height: 1.55; }
-  details.guide a { color: #15803d; font-weight: 600; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
-  th { background: var(--green-light); color: var(--green-dark); padding: 9px 10px; text-align: left; }
-  td { border-bottom: 1px solid #e2e8f0; padding: 9px 10px; }
-  .news-item { padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+  #satMap { width: 100%; height: 340px; border-radius: 14px; border: 1.5px solid var(--border-strong); z-index: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 10px; }
+  th { background: var(--green-light); color: var(--green-dark); padding: 8px 10px; text-align: left; }
+  td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; }
+  .news-item { padding: 9px 0; border-bottom: 1px solid #e2e8f0; }
   .news-item:last-child { border-bottom: none; }
-  .news-item a { color: var(--green-dark); text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+  .news-item a { color: var(--green-dark); text-decoration: none; font-weight: 700; font-size: 0.9rem; }
   .tip-pill { display: inline-block; background: var(--green-light); color: var(--green-dark); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-  @media (max-width: 820px) {
-    .hero-grid { grid-template-columns: 1fr; }
+  .full-out { margin-top: 14px; background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; font-size: 0.9rem; }
+  @media (max-width: 860px) {
+    .hero-grid, .grid-2, .wx-row { grid-template-columns: 1fr; }
     .nav-links { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
     .nav-links a, .nav-links .btn { white-space: nowrap; min-height: 40px; }
-    .grid-2, .wx-row { grid-template-columns: 1fr; }
-    .key-row { flex-direction: column; align-items: stretch; }
-    .btn, input, select { min-height: 44px; }
+    .btn, input, select { min-height: 42px; }
   }
-  footer { text-align: center; padding: 28px 20px; background: var(--green-dark); color: #d1fae5; font-size: 0.86rem; }
+  footer { text-align: center; padding: 24px 20px; background: var(--green-dark); color: #d1fae5; font-size: 0.84rem; }
   footer a { color: #fff; font-weight: 700; }
 </style>
 </head>
@@ -95,11 +90,15 @@
   <nav class="nav">
     <a href="https://cenmark.in/" target="_blank" rel="noopener" class="nav-brand"><span class="dot"></span> <span data-i18n="brand">Cenmark Farming OS</span></a>
     <div class="nav-links">
-      <a href="#weather" data-i18n="nav_wx">Weather &amp; Soil</a>
-      <a href="#water" data-i18n="nav_sat">Water &amp; Fields</a>
-      <a href="#crops" data-i18n="nav_crop">Crops &amp; Income</a>
-      <a href="#doctor" data-i18n="nav_doc">Leaf &amp; Pest Check</a>
-      <a href="#market" data-i18n="nav_mkt">Market &amp; Helper</a>
+      <a href="#weather" data-i18n="n_wx">Weather</a>
+      <a href="#soil" data-i18n="n_soil">Soil</a>
+      <a href="#satellite" data-i18n="n_sat">Satellite Map</a>
+      <a href="#water" data-i18n="n_wat">Water</a>
+      <a href="#crops" data-i18n="n_crop">Crops &amp; ROI</a>
+      <a href="#doctor" data-i18n="n_doc">Crop Doctor</a>
+      <a href="#pests" data-i18n="n_pest">Pests</a>
+      <a href="#mandi" data-i18n="n_mkt">Mandi</a>
+      <a href="#helper" data-i18n="n_ai">AI &amp; News</a>
       <button class="btn btn-outline" id="langBtn">தமிழ் / English</button>
     </div>
   </nav>
@@ -107,12 +106,12 @@
   <header class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="pill-tag" data-i18n="hero_tag">CENMARK.IN • TAMIL NADU FARMER &amp; INVESTOR PORTAL</span>
+        <span class="pill-tag" data-i18n="hero_tag">CENMARK.IN • TAMIL NADU FARMERS &amp; INVESTORS</span>
         <h1 data-i18n="hero_title">Simple, Clear Farming Help — From Soil to Market</h1>
-        <p data-i18n="hero_sub">Built for farmers and investors in Tamil Nadu. Check live weather, understand your soil, calculate crop water and income, scan sick leaves, and view daily market prices — all in one easy place.</p>
+        <p data-i18n="hero_sub">Every section below separates the <strong>Model / API Used</strong> (left) from the <strong>Live Practical Example</strong> (right) so farmers and investors can test every feature transparently.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a href="#weather" class="btn" data-i18n="cta1">Check My District Weather</a>
-          <a href="#crops" class="btn btn-outline" data-i18n="cta2">Calculate Crop Income</a>
+          <a href="#weather" class="btn" data-i18n="cta1">Start Testing Live Data</a>
+          <a href="#satellite" class="btn btn-outline" data-i18n="cta2">Open Zoomable Satellite Map</a>
         </div>
       </div>
       <div class="photo-frame">
@@ -122,108 +121,166 @@
     </div>
     <div class="container kpi-row">
       <div class="kpi"><div class="v">38</div><div class="l" data-i18n="k1">Tamil Nadu Districts</div></div>
-      <div class="kpi"><div class="v">14</div><div class="l" data-i18n="k2">Local Crops Covered</div></div>
-      <div class="kpi"><div class="v">+52%</div><div class="l" data-i18n="k3">More Yield with Drip</div></div>
-      <div class="kpi"><div class="v" data-i18n="k4_v">Free</div><div class="l" data-i18n="k4">Weather &amp; Soil Data</div></div>
-    </div>
-    <div class="container" style="margin-top:20px; background:#fff; border:1.5px solid var(--border); border-radius:16px; padding:16px 20px;">
-      <strong style="color:var(--green-dark); font-size:0.98rem;" data-i18n="guide_hdr">Quick 5-Step Guide — How to Use This Portal:</strong>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin-top:10px; font-size:0.84rem; color:var(--muted);">
-        <div data-i18n="g_step1"><strong>1. Pick District:</strong> See your local soil mix &amp; live 3-day weather.</div>
-        <div data-i18n="g_step2"><strong>2. Check Satellite &amp; Water:</strong> View live greenery &amp; daily drip liters.</div>
-        <div data-i18n="g_step3"><strong>3. Select Crop &amp; Acres:</strong> Estimate harvest &amp; drip income.</div>
-        <div data-i18n="g_step4"><strong>4. Scan Leaf / Traps:</strong> Check leaf spots with AI &amp; pest counts.</div>
-        <div data-i18n="g_step5"><strong>5. Markets &amp; Helper:</strong> Load live mandi prices &amp; ask questions.</div>
-      </div>
+      <div class="kpi"><div class="v">14 + 169</div><div class="l" data-i18n="k2">TN + World Crops</div></div>
+      <div class="kpi"><div class="v">9</div><div class="l" data-i18n="k3">Live API &amp; ML Modules</div></div>
+      <div class="kpi"><div class="v" data-i18n="k4_v">Free</div><div class="l" data-i18n="k4">Open Data Foundation</div></div>
     </div>
   </header>
 
+  <!-- 1. WEATHER -->
   <section id="weather">
     <div class="container">
-      <h2 class="sec-title" data-i18n="s1_t">1. Your District Weather &amp; Soil Health</h2>
-      <p class="sec-sub" data-i18n="s1_s">Choose your district to see local soil types, yearly rainfall, and live 3-day weather so you know when to water your crops.</p>
+      <h2 class="sec-title" data-i18n="s1_t">1. Weather &amp; Climate Forecast</h2>
+      <p class="sec-sub" data-i18n="s1_s">Live 3-day temperature, rainfall, and solar climate feeds for every Tamil Nadu district.</p>
       <div class="grid-2">
         <div class="card">
-          <div class="photo-frame sm">
-            <img id="districtImg" src="assets/hero_tn_farm.jpg" alt="District Landscape"/>
+          <span class="model-tag" data-i18n="m_tag">Models &amp; APIs Used</span>
+          <h3 style="color:var(--green-dark);" data-i18n="s1_l_t">Open-Meteo + NASA POWER + IMD</h3>
+          <ul class="model-list">
+            <li data-i18n="s1_l1"><strong>Open-Meteo Forecast API:</strong> Live daily max/min temperature, rainfall (mm), and crop water evaporation (ET0).</li>
+            <li data-i18n="s1_l2"><strong>NASA POWER Agroclimatology:</strong> Satellite sunlight/solar radiation and historical climate normals.</li>
+            <li data-i18n="s1_l3"><strong>IMD Gridded Data:</strong> Official Indian Meteorological Department district rainfall &amp; temperature archives.</li>
+          </ul>
+          <div class="photo-frame sm" style="margin-top:14px;">
+            <img src="assets/weather_farm_tn.jpg" alt="Farm Weather Station"/>
+            <span class="photo-badge" data-i18n="wx_badge">Automated Farm Weather Station</span>
+          </div>
+        </div>
+        <div class="card">
+          <span class="model-tag" data-i18n="p_tag">Practical Example (Live)</span>
+          <label for="wxDistSelect" style="font-weight:700; display:block;" data-i18n="lbl_dist">Select District:</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="wxDistSelect" style="flex:1; margin:0;"></select>
+            <button class="btn" id="fetchLiveWxBtn" data-i18n="btn_wx">Get Live Weather</button>
+            <button class="btn btn-outline" id="fetchNasaBtn">NASA Solar</button>
+          </div>
+          <div id="wxStatus" style="font-size:0.83rem; color:var(--green); font-weight:600; margin-top:8px;"></div>
+          <div class="wx-row" id="wxCards"></div>
+          <div id="nasaBox" style="margin-top:10px; font-size:0.84rem; color:var(--muted);"></div>
+          <div id="waterAdviceBox" class="full-out"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SOIL HEALTH -->
+  <section id="soil" class="alt">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="s2_t">2. Soil Health &amp; Land Intelligence</h2>
+      <p class="sec-sub" data-i18n="s2_s">District soil composition, pH, organic carbon, and strict lab-vs-sensor safety rules.</p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="model-tag" data-i18n="m_tag">Models &amp; APIs Used</span>
+          <h3 style="color:var(--green-dark);" data-i18n="s2_l_t">TNAU Soil Groups + Soil Health Card + SoilGrids 250m</h3>
+          <ul class="model-list">
+            <li data-i18n="s2_l1"><strong>38-District Soil Mix:</strong> Maps 6 Tamil Nadu soil groups (Red Sandy Loam, Red Loam, Black Clay, Alluvial, Coastal, Laterite).</li>
+            <li data-i18n="s2_l2"><strong>Govt Soil Health Card &amp; TNAU Labs:</strong> Real N, P, K, pH, EC, and organic carbon values override regional baselines.</li>
+            <li data-i18n="s2_l3"><strong>Safety Rule:</strong> Low-cost "7-in-1 EC probes" are never used to prescribe fertilizer.</li>
+          </ul>
+          <div class="photo-frame sm" style="margin-top:14px;">
+            <img id="districtImg" src="assets/hero_tn_farm.jpg" alt="District Soil Landscape"/>
             <span class="photo-badge" id="districtBadge">Madurai • Southern Zone</span>
           </div>
-          <label for="distSelect" style="display:block; margin-top:14px; font-weight:700;" data-i18n="lbl_dist">Choose Your District:</label>
-          <select id="distSelect"></select>
-          <div id="distMeta" style="font-size:0.92rem; color:var(--green-dark); font-weight:600; margin-bottom:10px;"></div>
-          <div id="soilBars"></div>
         </div>
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="lbl_3day">3-Day Weather &amp; Watering Advice</strong>
-            <button class="btn" id="fetchLiveWxBtn" data-i18n="btn_wx">Get Live Weather</button>
-          </div>
-          <div id="wxStatus" style="font-size:0.84rem; color:var(--green); font-weight:600; margin-top:6px;"></div>
-          <div class="wx-row" id="wxCards"></div>
-          <div id="waterAdviceBox" style="margin-top:16px; background:var(--green-light); border-radius:12px; padding:14px; color:var(--green-dark); font-size:0.92rem;"></div>
+          <span class="model-tag" data-i18n="p_tag">Practical Example (Live)</span>
+          <label for="soilDistSelect" style="font-weight:700; display:block;" data-i18n="lbl_dist">Select District:</label>
+          <select id="soilDistSelect"></select>
+          <div id="distMeta" style="font-size:0.9rem; color:var(--green-dark); font-weight:600; margin-bottom:10px;"></div>
+          <div id="soilBars"></div>
+          <div id="soilDetailOut" class="full-out"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="water" class="alt">
+  <!-- 3. ZOOMABLE SATELLITE MAP (LEAFLET + SENTINEL-2) -->
+  <section id="satellite">
     <div class="container">
-      <h2 class="sec-title" data-i18n="s2_t">2. Water Saving &amp; Aerial Field View</h2>
-      <p class="sec-sub" data-i18n="s2_s">See how aerial and satellite imagery tracks crop greenery, and calculate how much water your pump needs each day.</p>
+      <h2 class="sec-title" data-i18n="s3_t">3. Zoomable Satellite Field Map (Area-by-Area)</h2>
+      <p class="sec-sub" data-i18n="s3_s">Zoom down to individual village roads and fields using OpenStreetMap/Esri aerial tiles with live Copernicus Sentinel-2 greenery overlaid on top.</p>
       <div class="grid-2">
         <div class="card">
-          <div class="photo-frame sm">
-            <img id="satImg" src="assets/satellite_ndvi_farm.jpg" alt="Aerial Crop Fields"/>
-            <span class="photo-badge" id="satBadge" data-i18n="sat_badge">Aerial &amp; Satellite Crop Greenery View</span>
+          <span class="model-tag" data-i18n="m_tag">Models &amp; APIs Used</span>
+          <h3 style="color:var(--green-dark);" data-i18n="s3_l_t">Leaflet.js + Esri/OSM + Copernicus Sentinel-2</h3>
+          <ul class="model-list">
+            <li data-i18n="s3_l1"><strong>Leaflet.js + Esri World Imagery / OSM:</strong> Open-source zoomable map down to individual farm plots and roads.</li>
+            <li data-i18n="s3_l2"><strong>Copernicus Sentinel-2 L2A (10m):</strong> Live greenery (NDVI) layer placed directly over the map area.</li>
+          </ul>
+          <div style="margin-top:12px; display:grid; grid-template-columns:1fr; gap:6px; font-size:0.82rem; background:var(--bg-soft); padding:12px; border-radius:12px; border:1px solid var(--border);">
+            <strong style="color:var(--green-dark);" data-i18n="col_title">What the Satellite Colors Mean:</strong>
+            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#148c38;vertical-align:middle;margin-right:6px;"></span><strong data-i18n="col_dg">Dark Green:</strong> <span data-i18n="col_dg_d">Dense, very healthy crops</span></div>
+            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#73cc47;vertical-align:middle;margin-right:6px;"></span><strong data-i18n="col_lg">Light Green:</strong> <span data-i18n="col_lg_d">Growing / moderate crops</span></div>
+            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ebc740;vertical-align:middle;margin-right:6px;"></span><strong data-i18n="col_yl">Yellow:</strong> <span data-i18n="col_yl_d">Thin crops / harvested / dry land</span></div>
+            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#bf8c59;vertical-align:middle;margin-right:6px;"></span><strong data-i18n="col_br">Brown:</strong> <span data-i18n="col_br_d">Bare soil / buildings / roads</span></div>
           </div>
-          <label for="satDistSelect" style="display:block; margin-top:12px; font-weight:700; font-size:0.86rem;" data-i18n="sat_pick_dist">Select District for Satellite Map:</label>
-          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:4px;">
-            <select id="satDistSelect" style="flex:1; margin:0;"></select>
-            <button class="btn" id="testSentinelBtn" data-i18n="btn_sat">Get Live Satellite View</button>
-          </div>
-          <div style="margin-top:10px;">
-            <span class="tip-pill" id="satScorePill" data-i18n="sat_score">Field Greenery Score: Select district &amp; click Get Live Satellite View</span>
-          </div>
-          <div id="satStatus" style="font-size:0.82rem; color:var(--green-dark); margin-top:6px;"></div>
-          <div style="margin-top:10px; display:grid; grid-template-columns:repeat(2,1fr); gap:6px; font-size:0.78rem; background:var(--bg-soft); padding:10px; border-radius:10px; border:1px solid var(--border);">
-            <div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#148c38;vertical-align:middle;margin-right:5px;"></span><strong data-i18n="col_dg">Dark Green:</strong> <span data-i18n="col_dg_d">Dense, healthy crops</span></div>
-            <div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#73cc47;vertical-align:middle;margin-right:5px;"></span><strong data-i18n="col_lg">Light Green:</strong> <span data-i18n="col_lg_d">Growing / moderate crops</span></div>
-            <div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#ebc740;vertical-align:middle;margin-right:5px;"></span><strong data-i18n="col_yl">Yellow:</strong> <span data-i18n="col_yl_d">Thin crops / dry land</span></div>
-            <div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#bf8c59;vertical-align:middle;margin-right:5px;"></span><strong data-i18n="col_br">Brown:</strong> <span data-i18n="col_br_d">Bare soil / roads / water</span></div>
-          </div>
+          <label style="display:block; margin-top:12px; font-size:0.84rem; font-weight:700;" data-i18n="sat_op_lbl">Satellite Overlay Transparency:</label>
+          <input type="range" id="satOpacity" min="0" max="1" step="0.05" value="0.72"/>
         </div>
         <div class="card">
-          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="wat_title">Daily Water &amp; Borewell Check</strong>
-          <p style="font-size:0.88rem; color:var(--muted); margin:6px 0 12px;" data-i18n="wat_sub">Switch from flood watering to drip to save up to 65% water.</p>
-          <label style="font-weight:600;" data-i18n="wat_q1">How do you water your farm?</label>
-          <select id="irrMethod">
-            <option value="drip" data-i18n="opt_drip">Drip Irrigation (Saves most water)</option>
-            <option value="sprinkler" data-i18n="opt_sprinkler">Sprinkler</option>
-            <option value="flood" data-i18n="opt_flood">Open Flood Watering</option>
-          </select>
-          <label style="font-weight:600;" data-i18n="wat_q2">Is your borewell water salty? (EC value, default 0.65):</label>
-          <input type="number" id="waterEc" value="0.65" step="0.1" min="0.1" max="5.0"/>
-          <div id="waterOutput" style="background:var(--bg-soft); border:1.5px solid var(--border); border-radius:12px; padding:14px; font-size:0.92rem;"></div>
+          <span class="model-tag" data-i18n="p_tag">Practical Example (Zoomable Map)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <select id="satDistSelect" style="flex:1; margin:0;"></select>
+            <button class="btn" id="testSentinelBtn" data-i18n="btn_sat">Load Live Area Greenery</button>
+          </div>
+          <div id="satMap"></div>
+          <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="tip-pill" id="satScorePill" data-i18n="sat_score">Click "Load Live Area Greenery" to overlay Sentinel-2</span>
+            <span id="satStatus" style="font-size:0.8rem; color:var(--muted);"></span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- 4. WATER & IRRIGATION -->
+  <section id="water" class="alt">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="s4_t">4. Water Saving &amp; Borewell Salinity</h2>
+      <p class="sec-sub" data-i18n="s4_s">Calculate daily liters needed per acre and check if borewell water is safe for your crop.</p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="model-tag" data-i18n="m_tag">Models &amp; APIs Used</span>
+          <h3 style="color:var(--green-dark);" data-i18n="s4_l_t">FAO-56 Water Balance + USSL Salinity + Irrilot</h3>
+          <ul class="model-list">
+            <li data-i18n="s4_l1"><strong>FAO-56 Crop Water (pyfao56 / ETo):</strong> Uses crop stage coefficient (Kc) and irrigation efficiency (90% drip vs 50% flood).</li>
+            <li data-i18n="s4_l2"><strong>USSL Salinity Classification:</strong> Checks borewell EC (dS/m) to warn before salt stress damages roots.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="model-tag" data-i18n="p_tag">Practical Example (Live Calculator)</span>
+          <label style="font-weight:600;" data-i18n="wat_q1">How do you water your farm?</label>
+          <select id="irrMethod">
+            <option value="drip" data-i18n="opt_drip">Drip Irrigation (90% efficiency)</option>
+            <option value="sprinkler" data-i18n="opt_sprinkler">Sprinkler (75% efficiency)</option>
+            <option value="flood" data-i18n="opt_flood">Open Flood Watering (50% efficiency)</option>
+          </select>
+          <label style="font-weight:600;" data-i18n="wat_q2">Borewell water salt level (EC dS/m, default 0.65):</label>
+          <input type="number" id="waterEc" value="0.65" step="0.1" min="0.1" max="5.0"/>
+          <div id="waterOutput" class="full-out"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CROPS & INCOME -->
   <section id="crops">
     <div class="container">
-      <h2 class="sec-title" data-i18n="s3_t">3. Crops, 120-Day Plan &amp; Income Calculator</h2>
-      <p class="sec-sub" data-i18n="s3_s">Tap any crop below to see its photo, fertilizer needs, and estimated harvest income with drip irrigation.</p>
+      <h2 class="sec-title" data-i18n="s5_t">5. Crops, 120-Day Plan &amp; Income Calculator</h2>
+      <p class="sec-sub" data-i18n="s5_s">Compare 14 Tamil Nadu crops (plus 169 ICASA world crop standards) for fertilizer, water savings, and estimated harvest revenue.</p>
       <div class="crop-pills" id="cropPills"></div>
       <div class="grid-2">
         <div class="card">
-          <div class="photo-frame sm" style="margin-bottom:14px;">
+          <span class="model-tag" data-i18n="m_tag">Models &amp; Data Used</span>
+          <div class="photo-frame sm" style="margin-bottom:12px;">
             <img id="cropImg" src="assets/hero_tn_farm.jpg" alt="Crop Photo"/>
             <span class="photo-badge" id="cropBadge">Tomato (தக்காளி)</span>
           </div>
           <div id="cropDetails"></div>
         </div>
         <div class="card">
-          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="lbl_acres">Your Farm Size (Acres):</strong>
+          <span class="model-tag" data-i18n="p_tag">Practical Example (Income &amp; Savings)</span>
+          <label style="font-weight:700; display:block;" data-i18n="lbl_acres">Your Farm Size (Acres):</label>
           <input type="number" id="acresInput" value="5" min="1" max="500"/>
           <div id="roiOutput"></div>
         </div>
@@ -231,26 +288,54 @@
     </div>
   </section>
 
+  <!-- 6. AI CROP DOCTOR -->
   <section id="doctor" class="alt">
     <div class="container">
-      <h2 class="sec-title" data-i18n="s4_t">4. Leaf Health Check &amp; Pest Trap Alert</h2>
-      <p class="sec-sub" data-i18n="s4_s">Upload a photo of a sick leaf to check what is wrong, or enter weekly pest trap counts to know if spraying is needed.</p>
+      <h2 class="sec-title" data-i18n="s6_t">6. AI Crop Doctor (Leaf Health Check)</h2>
+      <p class="sec-sub" data-i18n="s6_s">Scan a leaf photo using our AI vision model and cross-check with CIB&amp;RC approved treatments.</p>
       <div class="grid-2">
         <div class="card">
-          <div class="photo-frame sm" style="margin-bottom:12px;">
-            <img id="leafPreview" src="assets/crop_doctor_leaf.jpg" alt="Tomato Leaf Sample"/>
-            <span class="photo-badge" data-i18n="leaf_badge">Leaf Photo Scanner</span>
-          </div>
-          <input type="file" id="leafUpload" accept="image/*" style="margin:6px 0 12px;"/>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn" id="runScanBtn" data-i18n="btn_sample_leaf">Try Sample Leaf Check</button>
-            <button class="btn btn-outline" id="runGeminiVisionBtn" data-i18n="btn_ai_leaf">Check My Photo with AI</button>
-          </div>
-          <div id="scanResult" style="margin-top:12px; font-size:0.9rem;"></div>
+          <span class="model-tag" data-i18n="m_tag">Models &amp; APIs Used</span>
+          <h3 style="color:var(--green-dark);" data-i18n="s6_l_t">PlantAi (TFLite) + PlantVillage + Gemini Vision</h3>
+          <ul class="model-list">
+            <li data-i18n="s6_l1"><strong>Offline Mobile Model (PlantAi / PlantVillage):</strong> 33+ leaf disease classes built for offline Android phones.</li>
+            <li data-i18n="s6_l2"><strong>Live Gemini Vision AI:</strong> Analyzes any uploaded leaf photo via secure server API and gives farmer-friendly steps.</li>
+            <li data-i18n="s6_l3"><strong>CIB&amp;RC Safety Check:</strong> Only government-approved active ingredients are recommended.</li>
+          </ul>
         </div>
         <div class="card">
-          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="pest_title">Weekly Pest Trap Counter</strong>
-          <p style="font-size:0.86rem; color:var(--muted); margin:6px 0 12px;" data-i18n="pest_sub">Count moths/pests in your field trap to avoid unnecessary spraying.</p>
+          <span class="model-tag" data-i18n="p_tag">Practical Example (Upload &amp; Scan)</span>
+          <div class="photo-frame sm" style="margin-bottom:10px;">
+            <img id="leafPreview" src="assets/crop_doctor_leaf.jpg" alt="Leaf Sample"/>
+            <span class="photo-badge" data-i18n="leaf_badge">Leaf Photo Scanner</span>
+          </div>
+          <input type="file" id="leafUpload" accept="image/*" style="margin:4px 0 10px;"/>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="runScanBtn" data-i18n="btn_sample_leaf">Sample Disease Info</button>
+            <button class="btn btn-outline" id="runGeminiVisionBtn" data-i18n="btn_ai_leaf">Analyze Photo with AI</button>
+          </div>
+          <div id="scanResult" class="full-out" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. PESTS -->
+  <section id="pests">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="s7_t">7. Pest Trap Surveillance</h2>
+      <p class="sec-sub" data-i18n="s7_s">Avoid unnecessary spraying by checking weekly pheromone trap counts against ICAR thresholds.</p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="model-tag" data-i18n="m_tag">Models &amp; APIs Used</span>
+          <h3 style="color:var(--green-dark);" data-i18n="s7_l_t">Wadhwani CottonAce + ICAR ETL Rules</h3>
+          <ul class="model-list">
+            <li data-i18n="s7_l1"><strong>Trap Counting Thresholds:</strong> Compares weekly moth/pest counts against Economic Threshold Levels (ETL).</li>
+            <li data-i18n="s7_l2"><strong>Agronomist Escalation:</strong> Alerts farmers only when counts cross safe limits (≥ 8 pests/trap/week).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="model-tag" data-i18n="p_tag">Practical Example (Trap Counter)</span>
           <label style="font-weight:600;" data-i18n="pest_crop">Select Crop:</label>
           <select id="pestSelect">
             <option value="cotton" data-i18n="p_cot">Cotton (Pink Bollworm)</option>
@@ -259,25 +344,32 @@
           </select>
           <label style="font-weight:600;" data-i18n="pest_cnt">Pests counted this week:</label>
           <input type="number" id="trapCount" value="6" min="0" max="100"/>
-          <div id="pestAlertBox" style="padding:14px; border-radius:12px; background:var(--bg-soft); border:1.5px solid var(--border); font-size:0.92rem;"></div>
+          <div id="pestAlertBox" class="full-out"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="market">
+  <!-- 8. MANDI MARKET PRICES -->
+  <section id="mandi" class="alt">
     <div class="container">
-      <h2 class="sec-title" data-i18n="s5_t">5. Today's Market Prices, News &amp; Farming Helper</h2>
+      <h2 class="sec-title" data-i18n="s8_t">8. Live Mandi Market Prices (Real Data Only)</h2>
+      <p class="sec-sub" data-i18n="s8_s">Filter real Government of India Agmarknet prices by Tamil Nadu district and vegetable, and sort by price.</p>
       <div class="grid-2">
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="mkt_title">Today's Live Mandi Market Prices</strong>
-            <button class="btn" id="fetchMandiBtn" data-i18n="btn_mkt">Get Live Prices</button>
-          </div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; margin-bottom:10px;">
+          <span class="model-tag" data-i18n="m_tag">Models &amp; APIs Used</span>
+          <h3 style="color:var(--green-dark);" data-i18n="s8_l_t">Agmarknet / data.gov.in OGD API</h3>
+          <ul class="model-list">
+            <li data-i18n="s8_l1"><strong>Official Mandi Feed:</strong> Live daily minimum, maximum, and modal (average) prices per 100 kg (1 Quintal).</li>
+            <li data-i18n="s8_l2"><strong>Zero Demo Data:</strong> Only real Agmarknet records from today/latest market arrivals are displayed.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="model-tag" data-i18n="p_tag">Practical Example (Filter &amp; Sort)</span>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(125px, 1fr)); gap:8px;">
             <select id="mandiDistSelect" style="margin:0;"><option value="">All Tamil Nadu</option></select>
             <select id="mandiCropSelect" style="margin:0;">
-              <option value="">All Vegetables / Crops</option>
+              <option value="">All Vegetables</option>
               <option value="Tomato">Tomato</option>
               <option value="Onion">Onion</option>
               <option value="Green Chilli">Green Chilli</option>
@@ -289,30 +381,41 @@
               <option value="Potato">Potato</option>
             </select>
             <select id="mandiSortSelect" style="margin:0;">
-              <option value="modal_desc">Sort: Highest Price</option>
-              <option value="modal_asc">Sort: Lowest Price</option>
-              <option value="market_asc">Sort: Market A–Z</option>
+              <option value="modal_desc">Highest Price</option>
+              <option value="modal_asc">Lowest Price</option>
+              <option value="market_asc">Market A–Z</option>
             </select>
+            <button class="btn" id="fetchMandiBtn" data-i18n="btn_mkt">Get Live Prices</button>
           </div>
-          <div id="mandiStatus" style="font-size:0.84rem; color:var(--green); font-weight:600;" data-i18n="mkt_status">Select district &amp; vegetable, then click Get Live Prices (real govt data only).</div>
-          <table>
-            <thead><tr><th data-i18n="th_mkt">Market (District)</th><th data-i18n="th_crop">Vegetable / Crop</th><th data-i18n="th_min">Min</th><th data-i18n="th_max">Max</th><th data-i18n="th_avg">Average (₹/100 kg)</th></tr></thead>
-            <tbody id="mandiBody">
-              <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:20px;">Click <strong>Get Live Prices</strong> to load real Agmarknet market prices.</td></tr>
-            </tbody>
-          </table>
-          <div style="margin-top:14px; background:var(--bg-soft); border:1.5px solid var(--border); border-radius:12px; padding:12px; font-size:0.84rem; color:var(--muted);" data-i18n="mkt_guide_note">
-            <strong>Price Guide:</strong> Prices are shown per <strong>100 kg (1 Quintal)</strong>. <strong>Average (Modal)</strong> is the most common selling price at the market today.
-          </div>
+          <div id="mandiStatus" style="font-size:0.83rem; color:var(--green); font-weight:600; margin-top:8px;" data-i18n="mkt_status">Click Get Live Prices to load real Agmarknet data.</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px; overflow-x:auto;">
+        <table>
+          <thead><tr><th data-i18n="th_mkt">Market (District)</th><th data-i18n="th_crop">Vegetable / Crop</th><th data-i18n="th_min">Min</th><th data-i18n="th_max">Max</th><th data-i18n="th_avg">Average (₹/100 kg)</th></tr></thead>
+          <tbody id="mandiBody">
+            <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;" data-i18n="mkt_empty">Select district/vegetable above and click Get Live Prices.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. AI FARMING HELPER & LIVE NEWS -->
+  <section id="helper">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="s9_t">9. AI Farming Helper &amp; Live Agri News</h2>
+      <p class="sec-sub" data-i18n="s9_s">Ask farming questions in English or Tamil and read the latest verified Tamil Nadu &amp; ICAR news.</p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="model-tag" data-i18n="m_tag">Gemini AI Helper (English / தமிழ்)</span>
+          <textarea id="aiPrompt" rows="3" placeholder="Ask anything: e.g. Best drip fertilizer schedule for Tomato in Madurai?"></textarea>
+          <button class="btn" id="askGeminiBtn" data-i18n="btn_ask">Ask Question</button>
+          <div id="aiReply" class="full-out" style="display:none; white-space:pre-wrap;"></div>
         </div>
         <div class="card">
-          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="ai_title">Ask the Farming Helper (English / தமிழ்)</strong>
-          <textarea id="aiPrompt" rows="2" placeholder="Ask anything: e.g. When should I fertilize Tomato in Madurai?"></textarea>
-          <button class="btn" id="askGeminiBtn" data-i18n="btn_ask">Ask Question</button>
-          <div id="aiReply" style="margin-top:10px; font-size:0.9rem; white-space:pre-wrap;"></div>
-          <hr style="border:none; border-top:1px solid #e2e8f0; margin:16px 0;"/>
-          <strong style="font-size:1.02rem; color:var(--green-dark);" data-i18n="news_title">Latest Farming News</strong>
-          <div id="newsList" style="margin-top:8px;"></div>
+          <span class="model-tag" data-i18n="news_title">Live Farming News (TNAU / ICAR RSS)</span>
+          <div id="newsList"></div>
         </div>
       </div>
     </div>
@@ -330,203 +433,200 @@
 
     const I18N = {
       en: {
-        brand: "Cenmark Farming OS", nav_wx: "Weather & Soil", nav_sat: "Water & Fields", nav_crop: "Crops & Income", nav_doc: "Leaf & Pest Check", nav_mkt: "Market & Helper",
-        hero_tag: "CENMARK.IN • TAMIL NADU FARMER & INVESTOR PORTAL",
+        brand: "Cenmark Farming OS", n_wx: "Weather", n_soil: "Soil", n_sat: "Satellite Map", n_wat: "Water", n_crop: "Crops & ROI", n_doc: "Crop Doctor", n_pest: "Pests", n_mkt: "Mandi", n_ai: "AI & News",
+        hero_tag: "CENMARK.IN • TAMIL NADU FARMERS & INVESTORS",
         hero_title: "Simple, Clear Farming Help — From Soil to Market",
-        hero_sub: "Built for farmers and investors in Tamil Nadu. Check live weather, understand your soil, calculate crop water and income, scan sick leaves, and view daily market prices — all in one easy place.",
-        cta1: "Check My District Weather", cta2: "Calculate Crop Income", hero_badge: "Cenmark Smart Drip Farm • Tamil Nadu",
-        k1: "Tamil Nadu Districts", k2: "Local Crops Covered", k3: "More Yield with Drip", k4_v: "Free", k4: "Weather & Soil Data",
-        s1_t: "1. Your District Weather & Soil Health", s1_s: "Choose your district to see local soil types, yearly rainfall, and live 3-day weather so you know when to water your crops.",
-        lbl_dist: "Choose Your District:", lbl_3day: "3-Day Weather & Watering Advice", btn_wx: "Get Live Weather",
-        s2_t: "2. Water Saving & Aerial Field View", s2_s: "See how aerial and satellite imagery tracks crop greenery, and calculate how much water your pump needs each day.",
-        sat_badge: "Aerial & Satellite Crop Greenery View", sat_key_lbl: "Optional: Satellite Token (only needed for live space photos)",
-        sat_guide_t: "How to get a free Satellite Token?", sat_g2: "Open User Settings → OAuth Clients and create a client.", sat_g3: "Copy your token and paste it above.",
-        sat_score: "Field Greenery Score: Healthy (0.74)", wat_title: "Daily Water & Borewell Check", wat_sub: "Switch from flood watering to drip to save up to 65% water.",
-        wat_q1: "How do you water your farm?", opt_drip: "Drip Irrigation (Saves most water)", opt_sprinkler: "Sprinkler", opt_flood: "Open Flood Watering",
-        wat_q2: "Is your borewell water salty? (EC value, default 0.65):",
-        s3_t: "3. Crops, 120-Day Plan & Income Calculator", s3_s: "Tap any crop below to see its photo, fertilizer needs, and estimated harvest income with drip irrigation.",
-        lbl_acres: "Your Farm Size (Acres):",
-        s4_t: "4. Leaf Health Check & Pest Trap Alert", s4_s: "Upload a photo of a sick leaf to check what is wrong, or enter weekly pest trap counts to know if spraying is needed.",
-        leaf_badge: "Leaf Photo Scanner", gem_lbl: "Free Google Gemini Key (Needed for Live Photo Check & AI Helper)",
-        gem_guide_t: "How to get a free Gemini API Key (1 minute)?", gem_g2: "Sign in with Gmail and click Create API key.", gem_g3: "Copy the key and paste it above (saved safely only on your device).",
-        btn_sample_leaf: "Try Sample Leaf Check", btn_ai_leaf: "Check My Photo with AI",
-        pest_title: "Weekly Pest Trap Counter", pest_sub: "Count moths/pests in your field trap to avoid unnecessary spraying.", pest_crop: "Select Crop:",
-        p_cot: "Cotton (Pink Bollworm)", p_tom: "Tomato (Fruit Borer)", p_chi: "Chilli (Thrips & Mites)", pest_cnt: "Pests counted this week:",
-        s5_t: "5. Today's Market Prices, News & Farming Helper", mkt_title: "Today's Mandi Market Prices", mkt_key_lbl: "Free Govt Market Key (data.gov.in)",
-        btn_mkt: "Get Live Prices", mkt_guide_t: "How to get a free Government Market Key?", mkt_g2: "Open My Account → API Key and copy your key.", mkt_g3: "Paste it above and click Get Live Prices.",
-        mkt_status: "Showing sample Tamil Nadu market prices.", th_mkt: "Market", th_crop: "Crop", th_min: "Min", th_max: "Max", th_avg: "Average (₹/100 kg)",
-        ai_title: "Ask the Farming Helper (English / தமிழ்)", gem_sync_lbl: "Google Gemini Key (Synced with Leaf Checker)", btn_ask: "Ask Question",
-        news_title: "Latest Farming News", btn_save: "Save", foot: "Built for Tamil Nadu Farmers & Investors"
+        hero_sub: "Every section separates the Model / API Used (left) from the Live Practical Example (right) so farmers and investors can test every feature transparently.",
+        cta1: "Start Testing Live Data", cta2: "Open Zoomable Satellite Map", hero_badge: "Cenmark Smart Drip Farm • Tamil Nadu",
+        k1: "Tamil Nadu Districts", k2: "TN + World Crops", k3: "Live API & ML Modules", k4_v: "Free", k4: "Open Data Foundation",
+        m_tag: "Models & APIs Used", p_tag: "Practical Example (Live)",
+        s1_t: "1. Weather & Climate Forecast", s1_s: "Live 3-day temperature, rainfall, and solar climate feeds for every Tamil Nadu district.",
+        s2_t: "2. Soil Health & Land Intelligence", s2_s: "District soil composition, pH, organic carbon, and strict lab-vs-sensor safety rules.",
+        s3_t: "3. Zoomable Satellite Field Map (Area-by-Area)", s3_s: "Zoom down to individual village roads and fields using OpenStreetMap/Esri aerial tiles with live Copernicus Sentinel-2 greenery overlaid on top.",
+        s4_t: "4. Water Saving & Borewell Salinity", s4_s: "Calculate daily liters needed per acre and check if borewell water is safe for your crop.",
+        s5_t: "5. Crops, 120-Day Plan & Income Calculator", s5_s: "Compare 14 Tamil Nadu crops (plus 169 ICASA world crop standards) for fertilizer, water savings, and estimated harvest revenue.",
+        s6_t: "6. AI Crop Doctor (Leaf Health Check)", s6_s: "Scan a leaf photo using our AI vision model and cross-check with CIB&RC approved treatments.",
+        s7_t: "7. Pest Trap Surveillance", s7_s: "Avoid unnecessary spraying by checking weekly pheromone trap counts against ICAR thresholds.",
+        s8_t: "8. Live Mandi Market Prices (Real Data Only)", s8_s: "Filter real Government of India Agmarknet prices by Tamil Nadu district and vegetable, and sort by price.",
+        s9_t: "9. AI Farming Helper & Live Agri News", s9_s: "Ask farming questions in English or Tamil and read the latest verified Tamil Nadu & ICAR news.",
+        lbl_dist: "Select District:", btn_wx: "Get Live Weather", sat_pick_dist: "Select District for Satellite Map:", btn_sat: "Load Live Area Greenery",
+        col_title: "What the Satellite Colors Mean:", col_dg: "Dark Green:", col_dg_d: "Dense, very healthy crops", col_lg: "Light Green:", col_lg_d: "Growing / moderate crops",
+        col_yl: "Yellow:", col_yl_d: "Thin crops / harvested / dry land", col_br: "Brown:", col_br_d: "Bare soil / buildings / roads", sat_op_lbl: "Satellite Overlay Transparency:",
+        wat_q1: "How do you water your farm?", wat_q2: "Borewell water salt level (EC dS/m, default 0.65):", lbl_acres: "Your Farm Size (Acres):",
+        btn_sample_leaf: "Sample Disease Info", btn_ai_leaf: "Analyze Photo with AI", pest_crop: "Select Crop:", pest_cnt: "Pests counted this week:",
+        btn_mkt: "Get Live Prices", btn_ask: "Ask Question", foot: "Built for Tamil Nadu Farmers & Investors"
       },
       ta: {
-        brand: "சென்மார்க் வேளாண் தளம்", nav_wx: "வானிலை & மண்", nav_sat: "நீர் & வயல்", nav_crop: "பயிர்கள் & வருமானம்", nav_doc: "இலை & பூச்சி ஆய்வு", nav_mkt: "சந்தை & உதவி",
-        hero_tag: "CENMARK.IN • தமிழ்நாடு விவசாயிகள் & முதலீட்டாளர் தளம்",
+        brand: "சென்மார்க் வேளாண் தளம்", n_wx: "வானிலை", n_soil: "மண்", n_sat: "செயற்கைக்கோள்", n_wat: "நீர்", n_crop: "பயிர்கள்", n_doc: "இலை ஆய்வு", n_pest: "பூச்சி", n_mkt: "சந்தை", n_ai: "AI & செய்திகள்",
+        hero_tag: "CENMARK.IN • தமிழ்நாடு விவசாயிகள் & முதலீட்டாளர்கள்",
         hero_title: "மண் முதல் சந்தை வரை — எளிய ஸ்மார்ட் விவசாய உதவி",
-        hero_sub: "தமிழ்நாடு விவசாயிகள் மற்றும் முதலீட்டாளர்களுக்காக உருவாக்கப்பட்டது. நேரடி வானிலை, மண் வளம், பயிர் நீர் & வருமானம், இலை நோய் பரிசோதனை மற்றும் தினசரி சந்தை விலைகளை எளிதாகப் பார்க்கலாம்.",
-        cta1: "மாவட்ட வானிலை பார்க்க", cta2: "பயிர் வருமானம் கணக்கிட", hero_badge: "சென்மார்க் சொட்டுநீர் பண்ணை • தமிழ்நாடு",
-        k1: "தமிழ்நாடு மாவட்டங்கள்", k2: "முக்கிய பயிர்கள்", k3: "சொட்டுநீரில் கூடுதல் மகசூல்", k4_v: "இலவசம்", k4: "வானிலை & மண் தரவு",
-        s1_t: "1. உங்கள் மாவட்ட வானிலை & மண் வளம்", s1_s: "உங்கள் மாவட்டத்தைத் தேர்ந்தெடுத்து மண் வகை, ஆண்டு மழை மற்றும் 3-நாள் நேரடி வானிலையைப் பார்க்கவும்.",
-        lbl_dist: "உங்கள் மாவட்டத்தைத் தேர்ந்தெடுக்கவும்:", lbl_3day: "3-நாள் வானிலை & நீர்ப்பாசன ஆலோசனை", btn_wx: "நேரடி வானிலை பெறுக",
-        s2_t: "2. நீர் சேமிப்பு & வான்வழி வயல் பார்வை", s2_s: "வான்வழிப் படங்கள் மூலம் பயிர் பசுமையைப் பார்க்கவும் மற்றும் தினசரி நீர் தேவையைக் கணக்கிடவும்.",
-        sat_badge: "வான்வழி & செயற்கைக்கோள் வயல் பார்வை", sat_key_lbl: "விருப்பம்: செயற்கைக்கோள் டோக்கன் (நேரடி படங்களுக்கு மட்டும்)",
-        sat_guide_t: "இலவச செயற்கைக்கோள் டோக்கன் பெறுவது எப்படி?", sat_g2: "User Settings → OAuth Clients சென்று உருவாக்கவும்.", sat_g3: "டோக்கனை நகலெடுத்து மேலே ஒட்டவும்.",
-        sat_score: "வயல் பசுமை நிலை: ஆரோக்கியமானது (0.74)", wat_title: "தினசரி நீர் & ஆழ்துளை கிணறு சோதனை", wat_sub: "திறந்த பாசனத்தை விட சொட்டுநீர் பாசனம் 65% வரை நீரைச் சேமிக்கும்.",
-        wat_q1: "நீங்கள் எப்படி தண்ணீர் பாய்ச்சுகிறீர்கள்?", opt_drip: "சொட்டுநீர் பாசனம் (அதிக நீர் சேமிப்பு)", opt_sprinkler: "தெளிப்பு நீர் பாசனம்", opt_flood: "வழக்கமான வாய்க்கால் பாசனம்",
-        wat_q2: "உங்கள் கிணற்று நீர் உப்புத்தன்மை (EC மதிப்பு, இயல்பு 0.65):",
-        s3_t: "3. பயிர்கள், 120-நாள் திட்டம் & வருமானக் கணிப்பான்", s3_s: "பயிரின் படம், உர அளவு மற்றும் சொட்டுநீர் பாசன வருமானத்தைப் பார்க்க கீழே உள்ள பயிரைத் தொடவும்.",
-        lbl_acres: "உங்கள் நில அளவு (ஏக்கர்):",
-        s4_t: "4. இலை நோய் பரிசோதனை & பூச்சி எச்சரிக்கை", s4_s: "பாதிக்கப்பட்ட இலையின் படத்தைப் பதிவேற்றி நோய் விவரத்தை அறியவும் அல்லது பூச்சி எண்ணிக்கையைச் சரிபார்க்கவும்.",
-        leaf_badge: "இலை புகைப்பட சோதனை", gem_lbl: "இலவச Google Gemini Key (நேரடி இலை ஆய்வு & AI உதவிக்கு)",
-        gem_guide_t: "இலவச Gemini API Key பெறுவது எப்படி?", gem_g2: "Gmail மூலம் உள்நுழைந்து Create API key என்பதைக் கிளிக் செய்யவும்.", gem_g3: "கீயை நகலெடுத்து மேலே சேமிக்கவும்.",
-        btn_sample_leaf: "மாதிரி இலை சோதனை", btn_ai_leaf: "AI மூலம் என் படத்தைச் சோதிக்க",
-        pest_title: "வாராந்திர பூச்சிப் பொறி கணக்கீடு", pest_sub: "தேவையற்ற மருந்து தெளிப்பைத் தவிர்க்க பூச்சி எண்ணிக்கையை உள்ளிடவும்.", pest_crop: "பயிரைத் தேர்ந்தெடுக்கவும்:",
-        p_cot: "பருத்தி (இளஞ்சிவப்பு காய்ப்புழு)", p_tom: "தக்காளி (காய்ப்புழு)", p_chi: "மிளகாய் (இலைப்பேன் & சிலந்தி)", pest_cnt: "இந்த வாரம் பிடிபட்ட பூச்சிகள்:",
-        s5_t: "5. இன்றைய சந்தை விலை, செய்திகள் & வேளாண் உதவியாளர்", mkt_title: "இன்றைய மண்டி சந்தை விலைகள்", mkt_key_lbl: "இலவச அரசு சந்தை Key (data.gov.in)",
-        btn_mkt: "நேரடி விலை பெறுக", mkt_guide_t: "இலவச அரசு சந்தை Key பெறுவது எப்படி?", mkt_g2: "My Account → API Key சென்று கீயை நகலெடுக்கவும்.", mkt_g3: "மேலே ஒட்டி நேரடி விலை பெறுக என்பதைக் கிளிக் செய்யவும்.",
-        mkt_status: "மாதிரி தமிழ்நாடு சந்தை விலைகள் காட்டப்படுகின்றன.", th_mkt: "சந்தை", th_crop: "பயிர்", th_min: "குறைந்தபட்சம்", th_max: "அதிகபட்சம்", th_avg: "சராசரி (₹/100 கிலோ)",
-        ai_title: "வேளாண் உதவியாளரிடம் கேளுங்கள் (தமிழ் / English)", gem_sync_lbl: "Google Gemini Key (இலை சோதனையுடன் இணைக்கப்பட்டது)", btn_ask: "கேள்வி கேட்க",
-        news_title: "சமீபத்திய வேளாண் செய்திகள்", btn_save: "சேமி", foot: "தமிழ்நாடு விவசாயிகள் & முதலீட்டாளர்களுக்காக உருவாக்கப்பட்டது"
+        hero_sub: "ஒவ்வொரு பிரிவிலும் இடதுபுறம் பயன்படுத்தப்படும் மாதிரி/API-யும், வலதுபுறம் நேரடி செயல்முறை உதாரணமும் கொடுக்கப்பட்டுள்ளது.",
+        cta1: "நேரடி தரவைச் சோதிக்க", cta2: "செயற்கைக்கோள் வரைபடம்", hero_badge: "சென்மார்க் சொட்டுநீர் பண்ணை",
+        k1: "தமிழ்நாடு மாவட்டங்கள்", k2: "தமிழ்நாடு + உலக பயிர்கள்", k3: "நேரடி API & ML தொகுதிகள்", k4_v: "இலவசம்", k4: "திறந்த தரவு அடித்தளம்",
+        m_tag: "பயன்படுத்தப்படும் மாதிரி / API", p_tag: "நேரடி செயல்முறை உதாரணம்",
+        s1_t: "1. வானிலை & காலநிலை முன்னறிவிப்பு", s1_s: "தமிழ்நாட்டின் அனைத்து மாவட்டங்களுக்கும் 3-நாள் நேரடி வெப்பநிலை, மழை மற்றும் சூரிய ஒளி தரவு.",
+        s2_t: "2. மண் வளம் & நில அறிவு", s2_s: "மாவட்ட மண் வகைகள், pH, கரிம கார்பன் மற்றும் ஆய்வகப் பரிசோதனை விதிகள்.",
+        s3_t: "3. ஜூம் செய்யக்கூடிய செயற்கைக்கோள் வயல் வரைபடம்", s3_s: "கிராம சாலைகள் மற்றும் வயல்கள் வரை ஜூம் செய்து நேரடி Sentinel-2 பசுமையைப் பார்க்கவும்.",
+        s4_t: "4. நீர் சேமிப்பு & கிணற்று நீர் உப்புத்தன்மை", s4_s: "ஏக்கருக்கு தினசரி தேவையான தண்ணீர் மற்றும் கிணற்று நீர் தரத்தைச் சரிபார்க்கவும்.",
+        s5_t: "5. பயிர்கள், 120-நாள் திட்டம் & வருமானக் கணிப்பான்", s5_s: "14 தமிழ்நாடு பயிர்களின் உரம், நீர் சேமிப்பு மற்றும் வருமானத்தை ஒப்பிடவும்.",
+        s6_t: "6. AI பயிர் மருத்துவர் (இலை ஆய்வு)", s6_s: "இலை புகைப்படத்தை AI மூலம் பரிசோதித்து அரசு அங்கீகரிக்கப்பட்ட தீர்வுகளைப் பெறவும்.",
+        s7_t: "7. பூச்சிப் பொறி கண்காணிப்பு", s7_s: "வாராந்திர பூச்சி எண்ணிக்கையைச் சரிபார்த்து தேவையற்ற மருந்து தெளிப்பைத் தவிர்க்கவும்.",
+        s8_t: "8. நேரடி மண்டி சந்தை விலைகள் (உண்மைத் தரவு மட்டும்)", s8_s: "மாவட்டம் மற்றும் காய்கறி வாரியாக அரசு Agmarknet விலைகளைப் பார்க்கவும்.",
+        s9_t: "9. AI வேளாண் உதவியாளர் & நேரடி செய்திகள்", s9_s: "தமிழ் அல்லது ஆங்கிலத்தில் விவசாயக் கேள்விகளைக் கேட்கவும்.",
+        lbl_dist: "மாவட்டத்தைத் தேர்ந்தெடுக்கவும்:", btn_wx: "நேரடி வானிலை பெறுக", sat_pick_dist: "வரைபடத்திற்கு மாவட்டத்தைத் தேர்ந்தெடுக்கவும்:", btn_sat: "நேரடி வயல் பசுமை பெறுக",
+        col_title: "செயற்கைக்கோள் நிறங்களின் அர்த்தம்:", col_dg: "அடர் பச்சை:", col_dg_d: "மிக ஆரோக்கியமான அடர்ந்த பயிர்கள்", col_lg: "வெளிர் பச்சை:", col_lg_d: "வளரும் / மிதமான பயிர்கள்",
+        col_yl: "மஞ்சள்:", col_yl_d: "குறைந்த பயிர் / அறுவடை / வறண்ட நிலம்", col_br: "பழுப்பு:", col_br_d: "வெற்று மண் / சாலைகள் / கட்டிடங்கள்", sat_op_lbl: "செயற்கைக்கோள் பட வெளிப்படைத்தன்மை:",
+        wat_q1: "நீங்கள் எப்படி தண்ணீர் பாய்ச்சுகிறீர்கள்?", wat_q2: "கிணற்று நீர் உப்புத்தன்மை (EC dS/m, இயல்பு 0.65):", lbl_acres: "உங்கள் நில அளவு (ஏக்கர்):",
+        btn_sample_leaf: "மாதிரி நோய் விவரம்", btn_ai_leaf: "AI மூலம் படத்தை ஆய்வு செய்க", pest_crop: "பயிரைத் தேர்ந்தெடுக்கவும்:", pest_cnt: "இந்த வாரம் பிடிபட்ட பூச்சிகள்:",
+        btn_mkt: "நேரடி விலை பெறுக", btn_ask: "கேள்வி கேட்க", foot: "தமிழ்நாடு விவசாயிகள் & முதலீட்டாளர்களுக்காக உருவாக்கப்பட்டது"
       }
     };
 
-    document.getElementById("testSentinelBtn").onclick = async () => {
-      const satDistId = document.getElementById("satDistSelect").value || distSelect.value;
-      const d = DATA.districts.find(x => x.district_id === satDistId) || DATA.districts[0];
-      const st = document.getElementById("satStatus");
-      const pill = document.getElementById("satScorePill");
-      st.textContent = lang === "ta"
-        ? `${d.name_ta} செயற்கைக்கோள் படம் & பசுமை அளவு பெறப்படுகிறது...`
-        : `Fetching live Sentinel-2 satellite map & greenery score for ${d.name_en}...`;
-      try {
-        const r = await fetch(`/api/copernicus?lat=${d.lat}&lon=${d.lon}`);
-        const j = await r.json();
-        if (!j.ok) {
-          st.textContent = j.error || "Could not load satellite data.";
-          return;
-        }
-        if (j.imageBase64) {
-          document.getElementById("satImg").src = "data:image/png;base64," + j.imageBase64;
-          document.getElementById("satBadge").textContent = `${d.name_en} • Live Sentinel-2 Greenery Map`;
-        }
-        if (j.ndviMean !== null && j.ndviMean !== undefined) {
-          const label = j.ndviMean >= 0.5 ? "Very Healthy Green" : j.ndviMean >= 0.3 ? "Moderate Crop Cover" : "Low / Bare Soil";
-          pill.textContent = `Live Greenery Score: ${label} (${j.ndviMean})`;
-        }
-        st.textContent = `Updated from Copernicus Sentinel-2 (${j.dateRange}) for ${d.name_en}.`;
-      } catch (e) { st.textContent = `Error: ${e.message}`; }
-    };
-
-    function applyAllLanguage() {
+    function applyLang() {
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const k = el.getAttribute("data-i18n");
         if (I18N[lang][k]) el.textContent = I18N[lang][k];
       });
-      document.getElementById("aiPrompt").placeholder = lang === "ta"
-        ? "எதுவும் கேளுங்கள்: எ.கா. மதுரையில் தக்காளிக்கு எப்போது உரம் இட வேண்டும்?"
-        : "Ask anything: e.g. When should I fertilize Tomato in Madurai?";
-      renderDistrict();
+      renderSoil();
       renderWeather(window._lastDaily || DATA.madurai_weather);
       renderCrop();
       renderPest();
     }
-    document.getElementById("langBtn").onclick = () => {
-      lang = lang === "en" ? "ta" : "en";
-      applyAllLanguage();
-    };
+    document.getElementById("langBtn").onclick = () => { lang = lang === "en" ? "ta" : "en"; applyLang(); };
 
-    function districtPhotoForZone(z) {
-      if (z === "CD") return IMGS.delta;
-      if (z === "H" || z === "W") return IMGS.hills;
-      if (z === "S") return IMGS.hero;
-      return IMGS.weather;
-    }
-    function cropPhotoForId(cid) {
-      if (["banana", "coconut", "papaya"].includes(cid)) return IMGS.banana;
-      if (["chilli", "turmeric", "onion", "brinjal", "okra"].includes(cid)) return IMGS.chilli;
-      if (["sugarcane", "cotton"].includes(cid)) return IMGS.delta;
-      return IMGS.hero;
-    }
-
-    const distSelect = document.getElementById("distSelect");
-    const satDistSelect = document.getElementById("satDistSelect");
-    const mandiDistSelect = document.getElementById("mandiDistSelect");
+    // Populate all 38-district dropdowns
+    const wxDist = document.getElementById("wxDistSelect");
+    const soilDist = document.getElementById("soilDistSelect");
+    const satDist = document.getElementById("satDistSelect");
+    const mandiDist = document.getElementById("mandiDistSelect");
     DATA.districts.forEach(d => {
-      const o = document.createElement("option");
-      o.value = d.district_id; o.textContent = `${d.name_en} (${d.name_ta})`;
-      if (d.district_id === "madurai") o.selected = true;
-      distSelect.appendChild(o);
-
-      const o2 = o.cloneNode(true);
-      if (d.district_id === "madurai") o2.selected = true;
-      satDistSelect.appendChild(o2);
-
-      const o3 = document.createElement("option");
-      o3.value = d.name_en; o3.textContent = `${d.name_en} (${d.name_ta})`;
-      mandiDistSelect.appendChild(o3);
+      const txt = `${d.name_en} (${d.name_ta})`;
+      [wxDist, soilDist, satDist].forEach(sel => {
+        const o = document.createElement("option");
+        o.value = d.district_id; o.textContent = txt;
+        if (d.district_id === "madurai") o.selected = true;
+        sel.appendChild(o);
+      });
+      const om = document.createElement("option");
+      om.value = d.name_en; om.textContent = txt;
+      mandiDist.appendChild(om);
     });
-    function renderDistrict() {
-      const d = DATA.districts.find(x => x.district_id === distSelect.value) || DATA.districts[0];
-      const z = DATA.tnau_zones[d.tnau_zone_code];
-      document.getElementById("districtImg").src = districtPhotoForZone(d.tnau_zone_code);
-      document.getElementById("districtBadge").textContent = lang === "ta" ? `${d.name_ta} • ${z.name_ta}` : `${d.name_en} • ${z.name_en}`;
-      document.getElementById("distMeta").textContent = lang === "ta"
-        ? `${d.name_ta} • மண்டலம்: ${z.name_ta} • ஆண்டு மழை: ${d.indicative_annual_rain_mm} மி.மீ`
-        : `${d.name_en} • Zone: ${z.name_en} • Yearly Rain: ${d.indicative_annual_rain_mm} mm`;
-      document.getElementById("soilBars").innerHTML = Object.entries(d.soil_group_mix_pct).map(([k, pct]) => {
-        const sg = DATA.soil_groups[k];
-        return `<div class="bar-wrap"><div class="bar-head"><span>${lang === "ta" ? sg.name_ta : sg.name_en}</span><span>${pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
-      }).join("");
-      document.getElementById("wxStatus").textContent = lang === "ta"
-        ? `${d.name_ta} வானிலையைப் பெற "நேரடி வானிலை பெறுக" என்பதைக் கிளிக் செய்யவும்.`
-        : `Click "Get Live Weather" for ${d.name_en} live 3-day forecast.`;
-      renderWater();
-    }
-    distSelect.onchange = renderDistrict;
 
+    // 1. Weather
     function renderWeather(daily) {
       window._lastDaily = daily;
       const rainLbl = lang === "ta" ? "மழை" : "Rain";
       document.getElementById("wxCards").innerHTML = daily.time.slice(0, 3).map((t, i) => `
         <div class="wx-box"><div class="d">${t}</div><div class="t">${daily.temperature_2m_max[i]}°C</div><div class="m">${rainLbl}: ${daily.precipitation_sum[i]} mm</div></div>`).join("");
       const maxRain = Math.max(...daily.precipitation_sum.slice(0, 3));
-      if (lang === "ta") {
-        document.getElementById("waterAdviceBox").innerHTML = maxRain >= 5
-          ? "<strong>நீர் ஆலோசனை:</strong> அடுத்த 3 நாட்களில் மழை வாய்ப்பு உள்ளது. சொட்டுநீர் பாசனத்தைக் குறைத்து நீரைச் சேமிக்கலாம்."
-          : "<strong>நீர் ஆலோசனை:</strong> வறண்ட வானிலை. உங்கள் வழக்கமான தினசரி சொட்டுநீர் பாசனத்தைப் பின்பற்றவும்.";
-      } else {
-        document.getElementById("waterAdviceBox").innerHTML = maxRain >= 5
-          ? "<strong>Watering Tip:</strong> Rain is expected in the next 3 days. You can reduce or pause drip watering to save water."
-          : "<strong>Watering Tip:</strong> Dry weather ahead. Follow your normal daily drip irrigation schedule.";
-      }
+      document.getElementById("waterAdviceBox").innerHTML = lang === "ta"
+        ? (maxRain >= 5 ? "<strong>நீர் ஆலோசனை:</strong> மழை வாய்ப்பு உள்ளது. சொட்டுநீர் பாசனத்தைக் குறைக்கலாம்." : "<strong>நீர் ஆலோசனை:</strong> வறண்ட வானிலை. வழக்கமான தினசரி சொட்டுநீர் பாசனம் தேவை.")
+        : (maxRain >= 5 ? "<strong>Watering Tip:</strong> Rain expected in the next 3 days. Reduce drip watering to save water." : "<strong>Watering Tip:</strong> Dry weather ahead. Run your normal daily drip irrigation schedule.");
     }
     document.getElementById("fetchLiveWxBtn").onclick = async () => {
-      const d = DATA.districts.find(x => x.district_id === distSelect.value);
+      const d = DATA.districts.find(x => x.district_id === wxDist.value);
       const st = document.getElementById("wxStatus");
-      st.textContent = lang === "ta" ? `${d.name_ta} நேரடி வானிலை பெறப்படுகிறது...` : `Getting live weather for ${d.name_en}...`;
+      st.textContent = `Fetching Open-Meteo for ${d.name_en}...`;
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${d.lat}&longitude=${d.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration&forecast_days=3&timezone=Asia%2FKolkata`);
-        const j = await res.json();
+        const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${d.lat}&longitude=${d.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration&forecast_days=3&timezone=Asia%2FKolkata`)).json();
         renderWeather(j.daily);
-        st.textContent = lang === "ta" ? `${d.name_ta} நேரடி வானிலை புதுப்பிக்கப்பட்டது!` : `Live weather updated for ${d.name_en}!`;
+        st.textContent = `Live Open-Meteo updated for ${d.name_en}.`;
+      } catch (e) { st.textContent = `Error: ${e.message}`; }
+    };
+    document.getElementById("fetchNasaBtn").onclick = async () => {
+      const d = DATA.districts.find(x => x.district_id === wxDist.value);
+      const box = document.getElementById("nasaBox");
+      box.textContent = `Fetching NASA POWER for ${d.name_en}...`;
+      try {
+        const j = await (await fetch(`https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M,ALLSKY_SFC_SW_DWN&community=AG&longitude=${d.lon}&latitude=${d.lat}&start=20261120&end=20261125&format=JSON`)).json();
+        const vals = Object.entries(j.properties.parameter.T2M).slice(-3).map(([k, v]) => `${k}: ${v}°C`).join(" | ");
+        box.innerHTML = `<strong>NASA POWER Temp:</strong> ${vals}`;
+      } catch (e) { box.textContent = `NASA error: ${e.message}`; }
+    };
+
+    // 2. Soil
+    function districtPhotoForZone(z) {
+      if (z === "CD") return IMGS.delta;
+      if (z === "H" || z === "W") return IMGS.hills;
+      if (z === "S") return IMGS.hero;
+      return IMGS.weather;
+    }
+    function renderSoil() {
+      const d = DATA.districts.find(x => x.district_id === soilDist.value) || DATA.districts[0];
+      const z = DATA.tnau_zones[d.tnau_zone_code];
+      document.getElementById("districtImg").src = districtPhotoForZone(d.tnau_zone_code);
+      document.getElementById("districtBadge").textContent = lang === "ta" ? `${d.name_ta} • ${z.name_ta}` : `${d.name_en} • ${z.name_en}`;
+      document.getElementById("distMeta").textContent = lang === "ta"
+        ? `${d.name_ta} • மண்டலம்: ${z.name_ta} • ஆண்டு மழை: ${d.indicative_annual_rain_mm} மி.மீ`
+        : `${d.name_en} • Zone: ${z.name_en} • Annual Rain: ${d.indicative_annual_rain_mm} mm`;
+      document.getElementById("soilBars").innerHTML = Object.entries(d.soil_group_mix_pct).map(([k, pct]) => {
+        const sg = DATA.soil_groups[k];
+        return `<div class="bar-wrap"><div class="bar-head"><span>${lang === "ta" ? sg.name_ta : sg.name_en} (pH ${sg.ph})</span><span>${pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+      }).join("");
+      const domKey = Object.keys(d.soil_group_mix_pct).reduce((a, b) => d.soil_group_mix_pct[a] > d.soil_group_mix_pct[b] ? a : b);
+      const dom = DATA.soil_groups[domKey];
+      document.getElementById("soilDetailOut").innerHTML = `<strong>Dominant Soil Baseline (${dom.name_en}):</strong> pH ${dom.ph} • Organic Carbon ${dom.oc_pct}% • Sand ${dom.sand_pct}% / Silt ${dom.silt_pct}% / Clay ${dom.clay_pct}%`;
+    }
+    soilDist.onchange = renderSoil;
+
+    // 3. Zoomable Leaflet Satellite Map + Copernicus Overlay
+    const satMap = L.map("satMap").setView([9.93, 78.12], 13);
+    const esriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri World Imagery" });
+    const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "OpenStreetMap" });
+    esriSat.addTo(satMap);
+    L.control.layers({ "Aerial Satellite (Zoomable)": esriSat, "Streets & Villages (OSM)": osmLayer }).addTo(satMap);
+    let ndviOverlay = null;
+
+    satDist.onchange = () => {
+      const d = DATA.districts.find(x => x.district_id === satDist.value);
+      if (d) satMap.setView([d.lat, d.lon], 13);
+    };
+    document.getElementById("satOpacity").oninput = e => {
+      if (ndviOverlay) ndviOverlay.setOpacity(parseFloat(e.target.value));
+    };
+    document.getElementById("testSentinelBtn").onclick = async () => {
+      const d = DATA.districts.find(x => x.district_id === satDist.value) || DATA.districts[0];
+      const st = document.getElementById("satStatus");
+      const pill = document.getElementById("satScorePill");
+      st.textContent = `Loading live Sentinel-2 overlay for ${d.name_en}...`;
+      satMap.setView([d.lat, d.lon], 13);
+      try {
+        const j = await (await fetch(`/api/copernicus?lat=${d.lat}&lon=${d.lon}`)).json();
+        if (!j.ok) { st.textContent = j.error || "Satellite error"; return; }
+        if (j.imageBase64) {
+          const delta = 0.015;
+          const bounds = [[d.lat - delta, d.lon - delta], [d.lat + delta, d.lon + delta]];
+          if (ndviOverlay) satMap.removeLayer(ndviOverlay);
+          ndviOverlay = L.imageOverlay("data:image/png;base64," + j.imageBase64, bounds, { opacity: parseFloat(document.getElementById("satOpacity").value) }).addTo(satMap);
+          satMap.fitBounds(bounds);
+        }
+        if (j.ndviMean !== null && j.ndviMean !== undefined) {
+          const label = j.ndviMean >= 0.5 ? "Very Healthy Green" : j.ndviMean >= 0.3 ? "Moderate Crop Cover" : "Thin / Dry Land";
+          pill.textContent = `${d.name_en}: ${label} (${j.ndviMean})`;
+        }
+        st.textContent = `Live Sentinel-2 (${j.dateRange}) — zoom & pan to inspect area by area.`;
       } catch (e) { st.textContent = `Error: ${e.message}`; }
     };
 
+    // 4. Water
     function renderWater() {
       const c = DATA.crops14.find(x => x.crop_id === activeCrop) || DATA.crops14[0];
       const eff = { drip: 0.9, sprinkler: 0.75, flood: 0.5 }[document.getElementById("irrMethod").value];
       const ec = +document.getElementById("waterEc").value || 0.5;
       const lit = Math.round((4.5 * c.kc_values.kc_mid * 4047) / eff);
-      if (lang === "ta") {
-        const saltMsg = ec < 0.75 ? "நல்ல நீர் (எல்லா பயிர்களுக்கும் பாதுகாப்பானது)" : ec < 2.25 ? "சற்று உப்பு நீர் (சொட்டுநீர் + ஜிப்சம் பரிந்துரை)" : "அதிக உப்பு நீர் (உப்பு தாங்கும் பயிர்களைத் தேர்ந்தெடுக்கவும்)";
-        document.getElementById("waterOutput").innerHTML = `<strong>இன்றைய நீர் தேவை (${c.name_ta}):</strong> ஏக்கருக்கு ${lit.toLocaleString("en-IN")} லிட்டர்<br><strong>நீர் தரம்:</strong> ${saltMsg}`;
-      } else {
-        const saltMsg = ec < 0.75 ? "Good water (Safe for all crops)" : ec < 2.25 ? "Slightly salty (Use drip + gypsum)" : "Very salty (Choose salt-tolerant crops)";
-        document.getElementById("waterOutput").innerHTML = `<strong>Water Needed Today (${c.name_en}):</strong> ${lit.toLocaleString("en-IN")} Liters per acre<br><strong>Water Quality:</strong> ${saltMsg}`;
-      }
+      const saltMsg = ec < 0.75 ? "Good water (Safe for all crops)" : ec < 2.25 ? "Slightly salty (Use drip + gypsum)" : "Very salty (Choose salt-tolerant crops)";
+      document.getElementById("waterOutput").innerHTML = `<strong>Water Needed Today (${c.name_en}):</strong> ${lit.toLocaleString("en-IN")} Liters/acre<br><strong>Water Quality:</strong> ${saltMsg}`;
     }
     document.getElementById("irrMethod").onchange = renderWater;
     document.getElementById("waterEc").oninput = renderWater;
 
+    // 5. Crops & ROI
+    function cropPhotoForId(cid) {
+      if (["banana", "coconut", "papaya"].includes(cid)) return IMGS.banana;
+      if (["chilli", "turmeric", "onion", "brinjal", "okra"].includes(cid)) return IMGS.chilli;
+      if (["sugarcane", "cotton"].includes(cid)) return IMGS.delta;
+      return IMGS.hero;
+    }
     const pills = document.getElementById("cropPills");
     DATA.crops14.forEach(c => {
       const b = document.createElement("button");
@@ -542,52 +642,20 @@
       const rev = Math.round(dripYield * c.indicative_price_inr_per_unit);
       document.getElementById("cropImg").src = cropPhotoForId(c.crop_id);
       document.getElementById("cropBadge").textContent = `${c.name_en} (${c.name_ta})`;
-      if (lang === "ta") {
-        document.getElementById("cropDetails").innerHTML = `
-          <h3 style="color:var(--green-dark);">${c.name_ta}</h3>
-          <p style="font-size:0.92rem; color:var(--muted); margin-top:8px;">
-            <strong>உர வழிகாட்டி (ஏக்கருக்கு):</strong> N: ${c.npk_baseline_kg_acre.n} கிலோ • P: ${c.npk_baseline_kg_acre.p} கிலோ • K: ${c.npk_baseline_kg_acre.k} கிலோ<br>
-            <span class="tip-pill" style="margin-top:10px;">சரிபார்க்கப்பட்ட வழிகாட்டி</span>
-          </p>`;
-        document.getElementById("roiOutput").innerHTML = `
-          <div class="bar-wrap"><div class="bar-head"><span>சொட்டுநீர் கூடுதல் மகசூல்</span><span>+${c.drip_evidence.yield_gain_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, c.drip_evidence.yield_gain_pct)}%"></div></div></div>
-          <div class="bar-wrap"><div class="bar-head"><span>நீர் சேமிப்பு</span><span>${c.drip_evidence.water_saving_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${c.drip_evidence.water_saving_pct}%"></div></div></div>
-          <p style="margin-top:12px; font-size:0.98rem;">
-            <strong>${acres} ஏக்கர் மகசூல்:</strong> ${dripYield.toLocaleString("en-IN")} ${c.expected_yield_per_acre.unit}<br>
-            <strong>மதிப்பிடப்பட்ட வருமானம்:</strong> <span style="color:var(--green); font-size:1.3rem; font-weight:800;">₹${rev.toLocaleString("en-IN")}</span>
-          </p>`;
-      } else {
-        document.getElementById("cropDetails").innerHTML = `
-          <h3 style="color:var(--green-dark);">${c.name_en}</h3>
-          <p style="font-size:0.92rem; color:var(--muted); margin-top:8px;">
-            <strong>Fertilizer Guide (per acre):</strong> N: ${c.npk_baseline_kg_acre.n} kg • P: ${c.npk_baseline_kg_acre.p} kg • K: ${c.npk_baseline_kg_acre.k} kg<br>
-            <span class="tip-pill" style="margin-top:10px;">Verified Reference Guide</span>
-          </p>`;
-        document.getElementById("roiOutput").innerHTML = `
-          <div class="bar-wrap"><div class="bar-head"><span>Extra Harvest with Drip</span><span>+${c.drip_evidence.yield_gain_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, c.drip_evidence.yield_gain_pct)}%"></div></div></div>
-          <div class="bar-wrap"><div class="bar-head"><span>Water Saved</span><span>${c.drip_evidence.water_saving_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${c.drip_evidence.water_saving_pct}%"></div></div></div>
-          <p style="margin-top:12px; font-size:0.98rem;">
-            <strong>${acres} Acres Est. Harvest:</strong> ${dripYield.toLocaleString("en-IN")} ${c.expected_yield_per_acre.unit}<br>
-            <strong>Estimated Income:</strong> <span style="color:var(--green); font-size:1.3rem; font-weight:800;">₹${rev.toLocaleString("en-IN")}</span>
-          </p>`;
-      }
+      document.getElementById("cropDetails").innerHTML = `
+        <h3 style="color:var(--green-dark);">${lang === "ta" ? c.name_ta : c.name_en}</h3>
+        <p style="font-size:0.9rem; color:var(--muted); margin-top:6px;">
+          <strong>Fertilizer Guide (per acre):</strong> N: ${c.npk_baseline_kg_acre.n} kg • P: ${c.npk_baseline_kg_acre.p} kg • K: ${c.npk_baseline_kg_acre.k} kg<br>
+          <strong>Growth Stages (days):</strong> ${c.stage_days.ini} / ${c.stage_days.dev} / ${c.stage_days.mid} / ${c.stage_days.late}
+        </p>`;
+      document.getElementById("roiOutput").innerHTML = `
+        <div class="bar-wrap"><div class="bar-head"><span>Extra Harvest with Drip</span><span>+${c.drip_evidence.yield_gain_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, c.drip_evidence.yield_gain_pct)}%"></div></div></div>
+        <div class="bar-wrap"><div class="bar-head"><span>Water Saved</span><span>${c.drip_evidence.water_saving_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${c.drip_evidence.water_saving_pct}%"></div></div></div>
+        <div class="full-out"><strong>${acres} Acres Est. Harvest:</strong> ${dripYield.toLocaleString("en-IN")} ${c.expected_yield_per_acre.unit}<br><strong>Estimated Income:</strong> <span style="color:var(--green); font-size:1.25rem; font-weight:800;">₹${rev.toLocaleString("en-IN")}</span></div>`;
     }
     document.getElementById("acresInput").oninput = renderCrop;
 
-    function renderPest() {
-      const cnt = +document.getElementById("trapCount").value || 0;
-      if (lang === "ta") {
-        document.getElementById("pestAlertBox").innerHTML = cnt >= 8
-          ? "<strong style='color:#dc2626;'>நடவடிக்கை தேவை:</strong> அதிக பூச்சி எண்ணிக்கை. வேளாண் வல்லுநரிடம் பேசி அரசு அங்கீகரிக்கப்பட்ட மருந்தை மட்டும் பயன்படுத்தவும்."
-          : "<strong style='color:#16a34a;'>பாதுகாப்பான நிலை:</strong> குறைந்த பூச்சி எண்ணிக்கை. இந்த வாரம் மருந்து தெளிக்க தேவையில்லை.";
-      } else {
-        document.getElementById("pestAlertBox").innerHTML = cnt >= 8
-          ? "<strong style='color:#dc2626;'>Action Needed:</strong> High pest count. Talk to a Cenmark agronomist and use only government-approved spray."
-          : "<strong style='color:#16a34a;'>Safe Level:</strong> Low pest count. No spray needed this week — keep checking traps.";
-      }
-    }
-    document.getElementById("trapCount").oninput = renderPest;
-
+    // 6. Crop Doctor
     let uploadedB64 = null;
     document.getElementById("leafUpload").onchange = e => {
       const f = e.target.files[0]; if (!f) return;
@@ -597,10 +665,13 @@
     };
     document.getElementById("runScanBtn").onclick = () => {
       const d = DATA.diseases[0];
-      document.getElementById("scanResult").innerHTML = `<div style="background:var(--bg-soft); padding:12px; border-radius:10px; border:1px solid var(--border);"><strong style="color:var(--green-dark);">${lang === "ta" ? d.name_ta : d.name_en}</strong><br>${lang === "ta" ? d.symptoms_ta : d.symptoms_en}</div>`;
+      const out = document.getElementById("scanResult");
+      out.style.display = "block";
+      out.innerHTML = `<strong style="color:var(--green-dark);">${lang === "ta" ? d.name_ta : d.name_en}</strong><br>${lang === "ta" ? d.symptoms_ta : d.symptoms_en}`;
     };
     document.getElementById("runGeminiVisionBtn").onclick = async () => {
       const out = document.getElementById("scanResult");
+      out.style.display = "block";
       let imgB64 = uploadedB64;
       if (!imgB64) {
         const src = document.getElementById("leafPreview").src;
@@ -610,15 +681,24 @@
           imgB64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
         }
       }
-      const promptText = lang === "ta" ? "தமிழில் எளிய வார்த்தைகளில் இந்த இலையில் உள்ள நோயையும் பாதுகாப்பான தீர்வையும் கூறவும்." : "Explain in simple farmer-friendly words what is on this crop leaf and safe next steps.";
-      out.textContent = lang === "ta" ? "படம் பரிசோதிக்கப்படுகிறது..." : "Checking your leaf photo...";
+      out.textContent = "Analyzing leaf photo with AI...";
       try {
-        const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: promptText, imageBase64: imgB64 }) });
+        const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: "Explain in simple farmer-friendly words what is on this crop leaf and safe CIB&RC next steps.", imageBase64: imgB64 }) });
         const j = await r.json();
         out.textContent = j.text || j.error || JSON.stringify(j);
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     };
 
+    // 7. Pests
+    function renderPest() {
+      const cnt = +document.getElementById("trapCount").value || 0;
+      document.getElementById("pestAlertBox").innerHTML = cnt >= 8
+        ? "<strong style='color:#dc2626;'>Action Needed:</strong> High pest count (≥8). Consult Cenmark agronomist &amp; use CIB&amp;RC approved spray."
+        : "<strong style='color:#16a34a;'>Safe Level:</strong> Low pest count (&lt;8). No spray needed this week.";
+    }
+    document.getElementById("trapCount").oninput = renderPest;
+
+    // 8. Mandi Prices (Real Data Only + Sort + Filter)
     let _mandiRecords = [];
     function renderMandiTable() {
       const tbody = document.getElementById("mandiBody");
@@ -629,51 +709,46 @@
       else rows.sort((a, b) => String(a.market || "").localeCompare(String(b.market || "")));
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:18px;">No live records matched this filter today. Try "All Tamil Nadu" or another vegetable.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:16px;">No live records matched this filter today. Try "All Tamil Nadu" or another vegetable.</td></tr>`;
         return;
       }
-      tbody.innerHTML = rows.slice(0, 20).map(r => `<tr><td>${r.market} <span style="color:var(--muted);font-size:0.78rem;">(${r.district})</span></td><td>${r.commodity}</td><td>₹${r.min_price}</td><td>₹${r.max_price}</td><td><strong>₹${r.modal_price}</strong></td></tr>`).join("");
+      tbody.innerHTML = rows.slice(0, 25).map(r => `<tr><td>${r.market} <span style="color:var(--muted);font-size:0.78rem;">(${r.district})</span></td><td>${r.commodity}</td><td>₹${r.min_price}</td><td>₹${r.max_price}</td><td><strong>₹${r.modal_price}</strong></td></tr>`).join("");
     }
     document.getElementById("mandiSortSelect").onchange = () => { if (_mandiRecords.length) renderMandiTable(); };
-
     document.getElementById("fetchMandiBtn").onclick = async () => {
       const st = document.getElementById("mandiStatus");
-      const dist = document.getElementById("mandiDistSelect").value;
+      const dist = mandiDist.value;
       const crop = document.getElementById("mandiCropSelect").value;
-      st.textContent = lang === "ta" ? "நேரடி சந்தை விலைகள் பெறப்படுகின்றன..." : "Getting live Tamil Nadu prices...";
+      st.textContent = "Fetching live Agmarknet prices...";
       try {
         let q = `/api/mandi?state=Tamil%20Nadu&limit=50`;
         if (dist) q += `&district=${encodeURIComponent(dist)}`;
         if (crop) q += `&commodity=${encodeURIComponent(crop)}`;
         let j = await (await fetch(q)).json();
-        if (j.browserDirectUrl) {
-          j = await (await fetch(j.browserDirectUrl)).json();
-        }
+        if (j.browserDirectUrl) j = await (await fetch(j.browserDirectUrl)).json();
         _mandiRecords = j.records || [];
-        st.textContent = _mandiRecords.length
-          ? `Loaded ${_mandiRecords.length} live Agmarknet records.`
-          : (j.error || "0 records returned for this district/vegetable today.");
+        st.textContent = _mandiRecords.length ? `Loaded ${_mandiRecords.length} live Agmarknet records.` : (j.error || "0 records returned for this filter today.");
         renderMandiTable();
       } catch (e) { st.textContent = `Error: ${e.message}`; }
     };
 
+    // 9. Helper & News
     document.getElementById("askGeminiBtn").onclick = async () => {
       const q = document.getElementById("aiPrompt").value.trim();
       const out = document.getElementById("aiReply");
       if (!q) return;
-      const promptText = `Answer in simple, friendly words (${lang === "ta" ? "in Tamil" : "in English"}) for a Tamil Nadu farmer: ${q}`;
-      out.textContent = lang === "ta" ? "பதில் தயாராகிறது..." : "Thinking...";
+      out.style.display = "block";
+      out.textContent = "Thinking...";
       try {
-        const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: promptText }) });
+        const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: `Answer in simple, friendly words (${lang === "ta" ? "in Tamil" : "in English"}) for a Tamil Nadu farmer: ${q}` }) });
         const j = await r.json();
         out.textContent = j.text || j.error || JSON.stringify(j);
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     };
-
     document.getElementById("newsList").innerHTML = DATA.news.map(n => `
       <div class="news-item"><a href="${n.link}" target="_blank" rel="noopener">${n.title}</a><div style="font-size:0.78rem; color:#64748b;">${n.source}</div></div>`).join("");
 
-    applyAllLanguage();
+    applyLang();
   </script>
 </body>
 </html>
