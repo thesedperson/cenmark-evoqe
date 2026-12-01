@@ -163,14 +163,14 @@
       <div class="grid-2">
         <div class="card">
           <div class="photo-frame sm">
-            <img src="assets/satellite_ndvi_farm.jpg" alt="Aerial Crop Fields"/>
-            <span class="photo-badge" data-i18n="sat_badge">Aerial &amp; Satellite Crop Greenery View</span>
+            <img id="satImg" src="assets/satellite_ndvi_farm.jpg" alt="Aerial Crop Fields"/>
+            <span class="photo-badge" id="satBadge" data-i18n="sat_badge">Aerial &amp; Satellite Crop Greenery View</span>
           </div>
           <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <span class="tip-pill" data-i18n="sat_score">Field Greenery Score: Healthy (0.74)</span>
-            <button class="btn btn-outline" id="testSentinelBtn">Verify Satellite Feed</button>
+            <span class="tip-pill" id="satScorePill" data-i18n="sat_score">Field Greenery Score: Healthy (0.74)</span>
+            <button class="btn" id="testSentinelBtn">Get Live Satellite View</button>
           </div>
-          <div id="satStatus" style="font-size:0.82rem; color:var(--green-dark); margin-top:8px;"></div>
+          <div id="satStatus" style="font-size:0.84rem; color:var(--green-dark); margin-top:8px;"></div>
         </div>
         <div class="card">
           <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="wat_title">Daily Water &amp; Borewell Check</strong>
@@ -349,12 +349,28 @@
     };
 
     document.getElementById("testSentinelBtn").onclick = async () => {
+      const d = DATA.districts.find(x => x.district_id === distSelect.value) || DATA.districts[0];
       const st = document.getElementById("satStatus");
-      st.textContent = "Verifying Copernicus satellite connection...";
+      const pill = document.getElementById("satScorePill");
+      st.textContent = lang === "ta"
+        ? `${d.name_ta} செயற்கைக்கோள் படம் & பசுமை அளவு பெறப்படுகிறது...`
+        : `Fetching live Sentinel-2 satellite map & greenery score for ${d.name_en}...`;
       try {
-        const r = await fetch("/api/copernicus");
+        const r = await fetch(`/api/copernicus?lat=${d.lat}&lon=${d.lon}`);
         const j = await r.json();
-        st.textContent = j.ok ? `Connected! Live Copernicus token active (expires in ${j.expires_in}s).` : `Server note: ${j.error || JSON.stringify(j)}`;
+        if (!j.ok) {
+          st.textContent = j.error || "Could not load satellite data.";
+          return;
+        }
+        if (j.imageBase64) {
+          document.getElementById("satImg").src = "data:image/png;base64," + j.imageBase64;
+          document.getElementById("satBadge").textContent = `${d.name_en} • Live Sentinel-2 Greenery Map`;
+        }
+        if (j.ndviMean !== null && j.ndviMean !== undefined) {
+          const label = j.ndviMean >= 0.5 ? "Very Healthy Green" : j.ndviMean >= 0.3 ? "Moderate Crop Cover" : "Low / Bare Soil";
+          pill.textContent = `Live Greenery Score: ${label} (${j.ndviMean})`;
+        }
+        st.textContent = `Updated from Copernicus Sentinel-2 (${j.dateRange}) for ${d.name_en}.`;
       } catch (e) { st.textContent = `Error: ${e.message}`; }
     };
 
