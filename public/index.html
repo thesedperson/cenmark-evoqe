@@ -130,12 +130,21 @@
           <ul class="model-list">
             <li>Fetches live Tamil Nadu, TNAU &amp; ICAR press releases with zero API key.</li>
           </ul>
-          <code class="code-pill">GET /api/news → news.google.com/rss/search?q=TNAU+OR+ICAR&amp;gl=IN</code>
-          <button class="btn" id="refreshNewsBtn" style="margin-top:12px;" data-i18n="btn_news">Refresh Live News</button>
+          <code class="code-pill">GET /api/news?mode=latest|popular|country|district</code>
         </div>
         <div class="card">
-          <span class="model-tag" data-i18n="p_tag">Live News Feed</span>
-          <div id="newsList"></div>
+          <span class="model-tag" data-i18n="p_tag">Filter &amp; Load Live News</span>
+          <div class="sort-pills" id="newsSortPills" style="margin-bottom:8px;">
+            <button class="pill active" data-mode="latest">Latest</button>
+            <button class="pill" data-mode="popular">Popular</button>
+            <button class="pill" data-mode="country">Country Based</button>
+            <button class="pill" data-mode="district">District Based</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+            <select id="newsDistSelect" style="flex:1; margin:0; display:none;"></select>
+            <button class="btn" id="refreshNewsBtn" data-i18n="btn_news">Get Live News</button>
+          </div>
+          <div id="newsList" style="font-size:0.86rem; color:var(--muted);">Click <strong>Get Live News</strong> above to load live farming advisories.</div>
         </div>
       </div>
     </div>
@@ -272,7 +281,7 @@
               <option value="Potato">Potato</option>
             </select>
           </div>
-          <div class="sort-pills" style="margin-top:10px;">
+          <div class="sort-pills" id="mandiSortPills" style="margin-top:10px;">
             <button class="pill active" data-sort="modal_desc">Highest Price</button>
             <button class="pill" data-sort="modal_asc">Lowest Price</button>
             <button class="pill" data-sort="market_asc">Market A–Z</button>
@@ -546,24 +555,46 @@
         .replace(/(<br>){2,}/g, "<br>");
     }
 
-    // 1. Live News
+    // 1. Live News (Only displays when button clicked; supports Latest, Popular, Country, District)
+    let _newsMode = "latest";
+    let _newsLoaded = false;
     function renderNews(articles) {
-      document.getElementById("newsList").innerHTML = (articles || []).slice(0, 6).map(n => `
-        <div class="news-item"><a href="${n.link}" target="_blank" rel="noopener">${n.title}</a><div style="font-size:0.78rem; color:#64748b;">${n.source}</div></div>`).join("");
+      const box = document.getElementById("newsList");
+      if (!articles || !articles.length) {
+        box.innerHTML = `<div style="color:var(--muted); padding:8px 0;">No articles matched this filter. Try "Latest" or "Country Based".</div>`;
+        return;
+      }
+      box.innerHTML = articles.slice(0, 6).map(n => `
+        <div class="news-item"><a href="${n.link}" target="_blank" rel="noopener">${n.title}</a><div style="font-size:0.78rem; color:#64748b;">${n.source}${n.pub_date ? " • " + n.pub_date.slice(0, 16) : ""}</div></div>`).join("");
     }
-    renderNews(DATA.news);
-    document.getElementById("refreshNewsBtn").onclick = async () => {
+    async function loadLiveNews() {
+      const box = document.getElementById("newsList");
+      const dist = document.getElementById("newsDistSelect").value || "Madurai";
+      box.innerHTML = `<div style="color:var(--green); font-weight:600; padding:8px 0;">Fetching live ${_newsMode} news...</div>`;
       try {
-        const j = await (await fetch("/api/news")).json();
-        if (j.articles?.length) renderNews(j.articles);
-      } catch (_) {}
-    };
+        const j = await (await fetch(`/api/news?mode=${encodeURIComponent(_newsMode)}&district=${encodeURIComponent(dist)}`)).json();
+        _newsLoaded = true;
+        renderNews(j.articles || []);
+      } catch (e) {
+        box.innerHTML = `<div style="color:#b91c1c;">Error loading news: ${e.message}</div>`;
+      }
+    }
+    document.querySelectorAll("#newsSortPills .pill").forEach(p => p.onclick = () => {
+      document.querySelectorAll("#newsSortPills .pill").forEach(x => x.classList.remove("active"));
+      p.classList.add("active");
+      _newsMode = p.dataset.mode;
+      document.getElementById("newsDistSelect").style.display = _newsMode === "district" ? "block" : "none";
+      if (_newsLoaded) loadLiveNews();
+    });
+    document.getElementById("refreshNewsBtn").onclick = loadLiveNews;
+    document.getElementById("newsDistSelect").onchange = () => { if (_newsLoaded && _newsMode === "district") loadLiveNews(); };
 
     // Populate 38-district dropdowns
     const wxDist = document.getElementById("wxDistSelect");
     const soilDist = document.getElementById("soilDistSelect");
     const satDist = document.getElementById("satDistSelect");
     const mandiDist = document.getElementById("mandiDistSelect");
+    const newsDist = document.getElementById("newsDistSelect");
     DATA.districts.forEach(d => {
       const txt = `${d.name_en} (${d.name_ta})`;
       [wxDist, soilDist, satDist].forEach(sel => {
@@ -575,13 +606,17 @@
       const om = document.createElement("option");
       om.value = d.name_en; om.textContent = txt;
       mandiDist.appendChild(om);
+      const on = document.createElement("option");
+      on.value = d.name_en; on.textContent = txt;
+      if (d.district_id === "madurai") on.selected = true;
+      newsDist.appendChild(on);
     });
 
     // 2. Mandi Prices (Pill sort buttons + Live price sync to Crop Calculator)
     let _mandiRecords = [];
     let _mandiSort = "modal_desc";
-    document.querySelectorAll(".sort-pills .pill").forEach(p => p.onclick = () => {
-      document.querySelectorAll(".sort-pills .pill").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll("#mandiSortPills .pill").forEach(p => p.onclick = () => {
+      document.querySelectorAll("#mandiSortPills .pill").forEach(x => x.classList.remove("active"));
       p.classList.add("active");
       _mandiSort = p.dataset.sort;
       if (_mandiRecords.length) renderMandiTable();
