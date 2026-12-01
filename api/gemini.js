@@ -3,8 +3,8 @@ export default async function handler(req, res) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(400).json({ error: "GEMINI_API_KEY is not set in Vercel Environment Variables." });
 
-  // Fast, low-latency model order (avoids slow high-demand stalls)
-  const candidates = ["gemini-3.5-flash", "gemini-2.5-flash-lite", "gemini-3.8-flash", "gemini-2.0-flash"];
+  // Fast, low-latency model order (verified live against v1beta/models)
+  const candidates = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-3-flash-preview"];
 
   const { prompt, imageBase64, mimeType } = req.body || {};
   const concisePrompt = `${prompt || "Explain in simple farmer-friendly words."}\n\nKeep the response concise (under 130 words) with clear headings and short bullet points.`;
@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   let lastError = "Gemini request failed";
   for (const model of candidates) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 7000);
+    const timer = setTimeout(() => ctrl.abort(), 10000);
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
         method: "POST",
