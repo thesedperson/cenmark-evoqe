@@ -89,7 +89,7 @@
     <div class="nav-links">
       <a href="#news" data-i18n="n_news">1. News</a>
       <a href="#doctor" data-i18n="n_doc">2. Crop Doctor</a>
-      <a href="#helper" data-i18n="n_ai">3. AI Helper</a>
+      <a href="#helper" data-i18n="n_ai">3. Farm Doctor</a>
       <a href="#mandi" data-i18n="n_mkt">4. Mandi</a>
       <a href="#crops" data-i18n="n_crop">5. Crops &amp; ML</a>
       <a href="#weather" data-i18n="n_wx">6. Weather</a>
@@ -174,20 +174,26 @@
     </div>
   </section>
 
-  <!-- 3. AI FARMING HELPER -->
+  <!-- 3. FARM DOCTOR (CLEAN, NO MODELS MENTIONED, PRE-QUESTIONS) -->
   <section id="helper">
     <div class="container">
-      <h2 class="sec-title" data-i18n="s9_t">3. AI Farming Helper (English / தமிழ்)</h2>
+      <h2 class="sec-title" data-i18n="s9_t">3. Farm Doctor (English / தமிழ்)</h2>
+      <p class="sec-sub" data-i18n="s9_s">Tap a quick question below or type your own farming question to get instant, simple advice.</p>
       <div class="grid-2">
         <div class="card">
-          <span class="model-tag" data-i18n="m_tag">API &amp; Code Used</span>
-          <h3 style="color:var(--green-dark);">Google Gemini 2.5 Flash + TNAU Context</h3>
-          <code class="code-pill">POST /api/gemini { prompt: "..." }</code>
+          <span class="model-tag" data-i18n="pre_q_tag">Quick Farm Questions</span>
+          <div class="crop-pills" id="preQButtons" style="margin-top:8px;">
+            <button class="pill pre-q" data-q="Best drip fertilizer schedule for Tomato in Madurai?">Tomato Drip Fertilizer</button>
+            <button class="pill pre-q" data-q="How to control yellow leaf curl and thrips on Green Chilli safely?">Chilli Leaf Curl</button>
+            <button class="pill pre-q" data-q="How much water does Banana need per acre in summer?">Banana Water Need</button>
+            <button class="pill pre-q" data-q="How to improve low organic carbon in red sandy soil?">Improve Red Soil</button>
+            <button class="pill pre-q" data-q="Best time to harvest and store Small Onion to avoid rot?">Onion Storage Tips</button>
+          </div>
         </div>
         <div class="card">
-          <span class="model-tag" data-i18n="p_tag">Ask Any Question</span>
-          <textarea id="aiPrompt" rows="3" placeholder="Ask anything: e.g. Best drip fertilizer schedule for Tomato in Madurai?"></textarea>
-          <button class="btn" id="askGeminiBtn" data-i18n="btn_ask">Ask Question</button>
+          <span class="model-tag" data-i18n="ask_tag">Ask Farm Doctor</span>
+          <textarea id="aiPrompt" rows="3" placeholder="Type your farming question here in English or Tamil..."></textarea>
+          <button class="btn" id="askGeminiBtn" data-i18n="btn_ask">Ask Farm Doctor</button>
           <div id="aiReply" class="full-out" style="display:none; white-space:pre-wrap;"></div>
         </div>
       </div>
@@ -716,19 +722,24 @@
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     };
 
-    // 9. AI Helper
-    document.getElementById("askGeminiBtn").onclick = async () => {
-      const q = document.getElementById("aiPrompt").value.trim();
+    // 9. Farm Doctor (Pre-questions + Custom Question)
+    async function runFarmDoctor(q) {
       const out = document.getElementById("aiReply");
       if (!q) return;
       out.style.display = "block";
-      out.textContent = "Thinking...";
+      out.textContent = lang === "ta" ? "பதில் தயாராகிறது..." : "Getting Farm Doctor advice...";
       try {
         const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: `Answer in simple, friendly words (${lang === "ta" ? "in Tamil" : "in English"}) for a Tamil Nadu farmer: ${q}` }) });
         const j = await r.json();
         out.textContent = j.text || (typeof j.error === "string" ? j.error : JSON.stringify(j, null, 2));
       } catch (e) { out.textContent = `Error: ${e.message}`; }
-    };
+    }
+    document.getElementById("askGeminiBtn").onclick = () => runFarmDoctor(document.getElementById("aiPrompt").value.trim());
+    document.querySelectorAll(".pre-q").forEach(btn => btn.onclick = () => {
+      const q = btn.dataset.q;
+      document.getElementById("aiPrompt").value = q;
+      runFarmDoctor(q);
+    });
 
     // Language toggle
     document.getElementById("langBtn").onclick = () => {
