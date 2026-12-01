@@ -101,19 +101,69 @@
   </nav>
 
   <header class="hero">
-    <div class="container hero-grid">
-      <div>
-        <span class="pill-tag" data-i18n="hero_tag">CENMARK.IN • TAMIL NADU FARMERS &amp; INVESTORS</span>
-        <h1 data-i18n="hero_title">Simple, Clear Farming Help — From Soil to Market</h1>
-        <p data-i18n="hero_sub">Sorted by daily farmer priority: Live News #1, Real Mandi Prices, ML + Live-Price Crop Income, Weather, Custom-Area Satellite Map, Water, Soil, Deep-Learning + AI Crop Doctor, and Farming Helper.</p>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a href="#mandi" class="btn" data-i18n="cta1">Check Live Mandi Prices</a>
-          <a href="#satellite" class="btn btn-outline" data-i18n="cta2">Scan Any Map Area</a>
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="pill-tag" data-i18n="hero_tag">CENMARK.IN • TAMIL NADU SMART FARMING OS</span>
+          <h1 data-i18n="hero_title">Complete Digital Farming Companion — From Soil to Market</h1>
+          <p data-i18n="hero_sub">9 live agricultural intelligence tools powered by PlantVillage ML, Gemini AI, Copernicus Sentinel-2 satellites, Open-Meteo, Agmarknet mandi feeds, and ICAR soil science.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <a href="#doctor" class="btn" data-i18n="cta0">Scan Leaf Disease</a>
+            <a href="#mandi" class="btn btn-outline" data-i18n="cta1">Check Live Mandi Prices</a>
+            <a href="#satellite" class="btn btn-outline" data-i18n="cta2">Scan Any Map Area</a>
+          </div>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.8rem; font-weight:700; color:var(--green-dark);">
+            <span data-i18n="kpi1">✓ 38 TN Districts</span>
+            <span data-i18n="kpi2">✓ 14 TN Crops + Live Mandi</span>
+            <span data-i18n="kpi3">✓ 100% Real-Time APIs</span>
+          </div>
+        </div>
+        <div class="photo-frame">
+          <img src="assets/hero_tn_farm.jpg" alt="Cenmark Smart Drip Farm"/>
+          <span class="photo-badge" data-i18n="hero_badge">Cenmark Smart Drip Farm • Tamil Nadu</span>
         </div>
       </div>
-      <div class="photo-frame">
-        <img src="assets/hero_tn_farm.jpg" alt="Cenmark Smart Drip Farm"/>
-        <span class="photo-badge" data-i18n="hero_badge">Cenmark Smart Drip Farm • Tamil Nadu</span>
+
+      <div style="margin-top:24px;">
+        <div style="font-size:0.82rem; font-weight:800; color:var(--green-dark); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;" data-i18n="feat_dir">Explore All 9 Platform Features</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:10px;">
+          <a href="#news" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">📰</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f1_t">1. Live Farming News</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f1_s">Latest, Popular, Country &amp; District agri advisories.</div></div>
+          </a>
+          <a href="#doctor" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">🌿</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f2_t">2. Crop Doctor (ML + AI)</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f2_s">Drag-drop leaf scan with PlantVillage ML &amp; Gemini Vision.</div></div>
+          </a>
+          <a href="#helper" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">🩺</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f3_t">3. Farm Doctor (EN / தமிழ்)</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f3_s">Quick-tap bilingual farming Q&amp;A and pest guidance.</div></div>
+          </a>
+          <a href="#mandi" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">🧺</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f4_t">4. Live Mandi Prices</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f4_s">Real Agmarknet rates filtered by district &amp; vegetable.</div></div>
+          </a>
+          <a href="#crops" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">📈</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f5_t">5. Crops &amp; ML Income</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f5_s">Sort 14 TN crops &amp; predict harvest yield + profit.</div></div>
+          </a>
+          <a href="#weather" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">⛅</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f6_t">6. Live Weather &amp; Solar</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f6_s">3-day Open-Meteo rain, temp, ET0 &amp; NASA POWER.</div></div>
+          </a>
+          <a href="#soil" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">🌱</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f7_t">7. Soil Health &amp; IoT NPK</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f7_s">IoT sensor NPK scoring, ICAR fertilizer &amp; best crops.</div></div>
+          </a>
+          <a href="#satellite" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">🛰️</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f8_t">8. Satellite Field Map</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f8_s">Smart village search + live Copernicus Sentinel-2 NDVI.</div></div>
+          </a>
+          <a href="#water" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">💧</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f9_t">9. Smart Water &amp; Salinity</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f9_s">FAO-56 daily Liters/acre, salt leaching &amp; pump hours.</div></div>
+          </a>
+        </div>
       </div>
     </div>
   </header>
@@ -1239,10 +1289,86 @@
       runFarmDoctor(q);
     });
 
-    // Language toggle
+    // Full English / Tamil i18n dictionary
+    const I18N = {
+      en: {
+        n_news: "1. News", n_doc: "2. Crop Doctor", n_ai: "3. Farm Doctor", n_mkt: "4. Mandi",
+        n_crop: "5. Crops & ML", n_wx: "6. Weather", n_soil: "7. Soil", n_sat: "8. Satellite Map", n_wat: "9. Water",
+        hero_tag: "CENMARK.IN • TAMIL NADU SMART FARMING OS",
+        hero_title: "Complete Digital Farming Companion — From Soil to Market",
+        hero_sub: "9 live agricultural intelligence tools powered by PlantVillage ML, Gemini AI, Copernicus Sentinel-2 satellites, Open-Meteo, Agmarknet mandi feeds, and ICAR soil science.",
+        cta0: "Scan Leaf Disease", cta1: "Check Live Mandi Prices", cta2: "Scan Any Map Area",
+        kpi1: "✓ 38 TN Districts", kpi2: "✓ 14 TN Crops + Live Mandi", kpi3: "✓ 100% Real-Time APIs",
+        hero_badge: "Cenmark Smart Drip Farm • Tamil Nadu",
+        feat_dir: "Explore All 9 Platform Features",
+        f1_t: "1. Live Farming News", f1_s: "Latest, Popular, Country & District agri advisories.",
+        f2_t: "2. Crop Doctor (ML + AI)", f2_s: "Drag-drop leaf scan with PlantVillage ML & Gemini Vision.",
+        f3_t: "3. Farm Doctor (EN / தமிழ்)", f3_s: "Quick-tap bilingual farming Q&A and pest guidance.",
+        f4_t: "4. Live Mandi Prices", f4_s: "Real Agmarknet rates filtered by district & vegetable.",
+        f5_t: "5. Crops & ML Income", f5_s: "Sort 14 TN crops & predict harvest yield + profit.",
+        f6_t: "6. Live Weather & Solar", f6_s: "3-day Open-Meteo rain, temp, ET0 & NASA POWER.",
+        f7_t: "7. Soil Health & IoT NPK", f7_s: "IoT sensor NPK scoring, ICAR fertilizer & best crops.",
+        f8_t: "8. Satellite Field Map", f8_s: "Smart village search + live Copernicus Sentinel-2 NDVI.",
+        f9_t: "9. Smart Water & Salinity", f9_s: "FAO-56 daily Liters/acre, salt leaching & pump hours.",
+        s1_t: "1. Live Farming News & Advisories", s1_s: "Top priority daily updates from Tamil Nadu Agricultural University (TNAU), ICAR, and Ministry of Agriculture.",
+        s8_t: "2. Crop Doctor (Deep/ML Classifier + Gemini AI)", s8_s: "Option 1 runs an in-browser Deep/ML lesion-and-chlorosis classifier. Option 2 uses Gemini Vision AI.",
+        s9_t: "3. Farm Doctor (English / தமிழ்)", s9_s: "Tap a quick question below or type your own farming question to get instant, simple advice.",
+        s2_t: "4. Live Mandi Market Prices (Real Data Only)", s2_s: "Filter real Agmarknet market prices by district and vegetable, sort cleanly, and feed live prices directly into the Crop Income Calculator below.",
+        s3_t: "5. Crops, 120-Day Plan & Live Market + ML Income", s3_s: "Filter and sort 14 Tamil Nadu crops, then click 'Predict ML Harvest & Income' for FAO-56 + INCID + Live Market predictions.",
+        s4_t: "6. Weather & Climate Forecast", s4_s: "Live 3-day temperature, rainfall, and solar climate feeds for every Tamil Nadu district.",
+        s7_t: "7. Soil Health & IoT Land Intelligence",
+        s5_t: "8. Zoomable Satellite Field Map (Search Any Place)", s5_s: "Search any village, town, or farm (like Google Maps), click on the map, and click 'Scan Current Map Area' to fetch live Copernicus Sentinel-2 greenery.",
+        s6_t: "9. Smart Water Saving & Borewell Salinity (FAO-56)",
+        btn_news: "Get Live News", btn_mkt: "Get Live Prices", btn_wx: "Get Live Weather",
+        foot: "Built for Tamil Nadu Farmers & Investors"
+      },
+      ta: {
+        n_news: "1. செய்திகள்", n_doc: "2. பயிர் மருத்துவர்", n_ai: "3. பண்ணை ஆலோசனை", n_mkt: "4. சந்தை விலை",
+        n_crop: "5. பயிர் & வருமானம்", n_wx: "6. வானிலை", n_soil: "7. மண் வளம்", n_sat: "8. செயற்கைக்கோள் வரைபடம்", n_wat: "9. நீர் மேலாண்மை",
+        hero_tag: "CENMARK.IN • தமிழ்நாடு ஸ்மார்ட் விவசாய தளம்",
+        hero_title: "மண் முதல் சந்தை வரை — முழுமையான டிஜிட்டல் விவசாய வழிகாட்டி",
+        hero_sub: "PlantVillage ML, Gemini AI, Copernicus Sentinel-2 செயற்கைக்கோள், Open-Meteo வானிலை, Agmarknet சந்தை விலை மற்றும் ICAR மண் அறிவியல் ஆகிய 9 நேரடி கருவிகள்.",
+        cta0: "இலை நோய் பரிசோதனை", cta1: "நேரடி சந்தை விலை பார்க்க", cta2: "செயற்கைக்கோள் நிலம் பார்க்க",
+        kpi1: "✓ 38 தமிழக மாவட்டங்கள்", kpi2: "✓ 14 பயிர்கள் + நேரடி விலை", kpi3: "✓ 100% நேரடி API தகவல்கள்",
+        hero_badge: "சென்மார்க் சொட்டுநீர் பண்ணை • தமிழ்நாடு",
+        feat_dir: "அனைத்து 9 விவசாய வசதிகளையும் பார்க்க",
+        f1_t: "1. நேரடி விவசாய செய்திகள்", f1_s: "சமீபத்திய, நாடு மற்றும் மாவட்ட அளவிலான செய்திகள்.",
+        f2_t: "2. பயிர் நோய் மருத்துவர்", f2_s: "இலை புகைப்படம் மூலம் ML & AI நோய் கண்டறிதல்.",
+        f3_t: "3. பண்ணை மருத்துவர் (தமிழ்/EN)", f3_s: "உடனடி விவசாய கேள்வி-பதில் மற்றும் பூச்சி ஆலோசனை.",
+        f4_t: "4. நேரடி மண்டி சந்தை விலை", f4_s: "மாவட்டம் மற்றும் காய்கறி வாரியான அரசு சந்தை விலைகள்.",
+        f5_t: "5. பயிர் & வருமான கணிப்பு", f5_s: "14 பயிர்கள், சொட்டுநீர் மகசூல் & லாப கணிப்பான்.",
+        f6_t: "6. நேரடி வானிலை & சூரிய ஒளி", f6_s: "3-நாள் மழை, வெப்பம், ET0 & NASA POWER தரவு.",
+        f7_t: "7. மண் வளம் & IoT NPK", f7_s: "IoT NPK பரிசோதனை, ICAR உர அளவு & ஏற்ற பயிர்கள்.",
+        f8_t: "8. செயற்கைக்கோள் வரைபடம்", f8_s: "கிராமம் தேடல் + நேரடி Sentinel-2 பசுமை (NDVI).",
+        f9_t: "9. நீர் சேமிப்பு & உப்புத்தன்மை", f9_s: "FAO-56 தினசரி நீர் அளவு & போர்வெல் பம்ப் நேரம்.",
+        s1_t: "1. நேரடி விவசாய செய்திகள் & அறிவிப்புகள்", s1_s: "TNAU, ICAR மற்றும் வேளாண் அமைச்சகத்தின் தினசரி முக்கிய அறிவிப்புகள்.",
+        s8_t: "2. பயிர் நோய் மருத்துவர் (ML + Gemini AI)", s8_s: "விருப்பம் 1: இலை நோய் ML கணிப்பான். விருப்பம் 2: Gemini AI விரிவான ஆலோசனை.",
+        s9_t: "3. பண்ணை மருத்துவர் (தமிழ் / English)", s9_s: "கீழே உள்ள கேள்விகளைத் தட்டவும் அல்லது உங்கள் விவசாய கேள்வியை எழுதவும்.",
+        s2_t: "4. நேரடி மண்டி சந்தை விலைகள்", s2_s: "மாவட்டம் மற்றும் காய்கறி வாரியாக நேரடி Agmarknet விலையைப் பார்க்கவும்.",
+        s3_t: "5. பயிர்கள், 120-நாள் திட்டம் & ML வருமானம்", s3_s: "பயிர்களை வரிசைப்படுத்தி 'Predict ML Harvest & Income' பொத்தானை அழுத்தவும்.",
+        s4_t: "6. வானிலை & காலநிலை முன்னறிவிப்பு", s4_s: "தமிழகத்தின் 38 மாவட்டங்களுக்கும் நேரடி 3-நாள் வானிலை.",
+        s7_t: "7. மண் வளம் & IoT நில நுண்ணறிவு",
+        s5_t: "8. செயற்கைக்கோள் நில வரைபடம் (எந்த ஊரையும் தேடுங்கள்)", s5_s: "கிராமம் அல்லது நகரத்தைத் தேடி, வரைபடத்தில் கிளிக் செய்து Sentinel-2 பசுமையைப் பார்க்கவும்.",
+        s6_t: "9. ஸ்மார்ட் நீர் சேமிப்பு & உப்புத்தன்மை (FAO-56)",
+        btn_news: "செய்திகள் பெறுக", btn_mkt: "நேரடி விலை பெறுக", btn_wx: "வானிலை பெறுக",
+        foot: "தமிழ்நாடு விவசாயிகள் & முதலீட்டாளர்களுக்காக உருவாக்கப்பட்டது"
+      }
+    };
+    function applyLang() {
+      const dict = I18N[lang] || I18N.en;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById("langBtn").textContent = lang === "en" ? "தமிழ் / English" : "English / தமிழ்";
+    }
     document.getElementById("langBtn").onclick = () => {
       lang = lang === "en" ? "ta" : "en";
-      renderSoil(); renderCrop(); renderWeather(window._lastDaily || DATA.madurai_weather);
+      applyLang();
+      renderSoil();
+      renderCrop(false);
+      renderWater();
+      if (window._lastDaily) renderWeather(window._lastDaily);
     };
 
     renderSoil();
