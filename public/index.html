@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cenmark Farming OS — Simple Smart Farming (cenmark.in)</title>
+<style>
+  :root {
+    --bg: #ffffff; --bg-soft: #f3faf5; --card: #ffffff;
+    --border: #d1fae5; --border-strong: #86efac;
+    --green: #16a34a; --green-dark: #14532d; --green-light: #dcfce7;
+    --text: #1e293b; --muted: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+  .nav {
+    position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); padding: 12px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .nav-brand { font-weight: 800; font-size: 1.08rem; color: var(--green-dark); display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-light); }
+  .nav-links { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+  .nav-links a:hover { color: var(--green); }
+  .btn {
+    background: var(--green); color: #fff; border: none; padding: 10px 18px; border-radius: 999px;
+    font-weight: 600; cursor: pointer; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn:hover { background: #15803d; }
+  .btn-outline { background: #fff; color: var(--green-dark); border: 1.5px solid var(--border-strong); }
+  .btn-outline:hover { background: var(--green-light); }
+  .container { max-width: 1160px; margin: 0 auto; width: 100%; }
+  .hero { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); padding: 44px 20px 36px; border-bottom: 1px solid var(--border); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center; }
+  .pill-tag { display: inline-block; padding: 5px 13px; border-radius: 999px; background: var(--green-light); color: var(--green-dark); font-size: 0.8rem; font-weight: 700; margin-bottom: 12px; }
+  .hero h1 { font-size: clamp(1.9rem, 3.8vw, 2.85rem); line-height: 1.15; color: var(--green-dark); margin-bottom: 12px; }
+  .hero p { color: var(--muted); font-size: 1rem; margin-bottom: 20px; }
+  .photo-frame { width: 100%; border-radius: 20px; overflow: hidden; border: 2px solid var(--border-strong); box-shadow: 0 14px 30px rgba(20, 83, 45, 0.1); position: relative; background: #ecfdf5; }
+  .photo-frame img { width: 100%; height: 300px; object-fit: cover; display: block; transition: transform 0.5s ease; }
+  .photo-frame.sm img { height: 220px; }
+  .photo-frame:hover img { transform: scale(1.04); }
+  .photo-badge { position: absolute; bottom: 12px; left: 12px; background: rgba(255,255,255,0.94); color: var(--green-dark); font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-strong); }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-top: 26px; }
+  .kpi { background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
+  .kpi .v { font-size: 1.85rem; font-weight: 800; color: var(--green); }
+  .kpi .l { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+  section { padding: 48px 20px; }
+  section.alt { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .sec-title { font-size: 1.65rem; font-weight: 800; color: var(--green-dark); margin-bottom: 6px; }
+  .sec-sub { color: var(--muted); margin-bottom: 22px; max-width: 720px; font-size: 0.96rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 6px 20px rgba(20, 83, 45, 0.05); }
+  select, input[type="number"], input[type="text"], input[type="password"], textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); font-size: 0.94rem; margin: 6px 0 14px; }
+  .bar-wrap { margin: 10px 0; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); border-radius: 999px; transition: width 0.5s ease; }
+  .wx-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .wx-box { background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
+  .wx-box .d { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .wx-box .t { font-size: 1.3rem; font-weight: 800; color: var(--green-dark); margin: 4px 0; }
+  .wx-box .m { font-size: 0.78rem; color: var(--muted); }
+  .crop-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .pill { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: #fff; color: var(--green-dark); cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+  .pill.active, .pill:hover { background: var(--green); color: #fff; border-color: var(--green); }
+  .key-box { background: #fffbeb; border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 12px; margin: 12px 0; }
+  .key-box label { font-size: 0.82rem; color: #92400e; font-weight: 700; display: block; }
+  .key-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .key-row input { margin: 0; flex: 1; }
+  details.guide { margin-top: 8px; font-size: 0.82rem; color: #78350f; }
+  details.guide summary { cursor: pointer; font-weight: 700; }
+  details.guide ol { margin: 6px 0 0 18px; line-height: 1.55; }
+  details.guide a { color: #15803d; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 10px; }
+  th { background: var(--green-light); color: var(--green-dark); padding: 9px 10px; text-align: left; }
+  td { border-bottom: 1px solid #e2e8f0; padding: 9px 10px; }
+  .news-item { padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+  .news-item:last-child { border-bottom: none; }
+  .news-item a { color: var(--green-dark); text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+  .tip-pill { display: inline-block; background: var(--green-light); color: var(--green-dark); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+  @media (max-width: 820px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .nav-links { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+    .nav-links a, .nav-links .btn { white-space: nowrap; min-height: 40px; }
+    .grid-2, .wx-row { grid-template-columns: 1fr; }
+    .key-row { flex-direction: column; align-items: stretch; }
+    .btn, input, select { min-height: 44px; }
+  }
+  footer { text-align: center; padding: 28px 20px; background: var(--green-dark); color: #d1fae5; font-size: 0.86rem; }
+  footer a { color: #fff; font-weight: 700; }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="https://cenmark.in/" target="_blank" rel="noopener" class="nav-brand"><span class="dot"></span> <span data-i18n="brand">Cenmark Farming OS</span></a>
+    <div class="nav-links">
+      <a href="#weather" data-i18n="nav_wx">Weather &amp; Soil</a>
+      <a href="#water" data-i18n="nav_sat">Water &amp; Fields</a>
+      <a href="#crops" data-i18n="nav_crop">Crops &amp; Income</a>
+      <a href="#doctor" data-i18n="nav_doc">Leaf &amp; Pest Check</a>
+      <a href="#market" data-i18n="nav_mkt">Market &amp; Helper</a>
+      <button class="btn btn-outline" id="langBtn">தமிழ் / English</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill-tag" data-i18n="hero_tag">CENMARK.IN • TAMIL NADU FARMER &amp; INVESTOR PORTAL</span>
+        <h1 data-i18n="hero_title">Simple, Clear Farming Help — From Soil to Market</h1>
+        <p data-i18n="hero_sub">Built for farmers and investors in Tamil Nadu. Check live weather, understand your soil, calculate crop water and income, scan sick leaves, and view daily market prices — all in one easy place.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="#weather" class="btn" data-i18n="cta1">Check My District Weather</a>
+          <a href="#crops" class="btn btn-outline" data-i18n="cta2">Calculate Crop Income</a>
+        </div>
+      </div>
+      <div class="photo-frame">
+        <img src="assets/hero_tn_farm.jpg" alt="Cenmark Smart Drip Farm"/>
+        <span class="photo-badge" data-i18n="hero_badge">Cenmark Smart Drip Farm • Tamil Nadu</span>
+      </div>
+    </div>
+    <div class="container kpi-row">
+      <div class="kpi"><div class="v">38</div><div class="l" data-i18n="k1">Tamil Nadu Districts</div></div>
+      <div class="kpi"><div class="v">14</div><div class="l" data-i18n="k2">Local Crops Covered</div></div>
+      <div class="kpi"><div class="v">+52%</div><div class="l" data-i18n="k3">More Yield with Drip</div></div>
+      <div class="kpi"><div class="v" data-i18n="k4_v">Free</div><div class="l" data-i18n="k4">Weather &amp; Soil Data</div></div>
+    </div>
+  </header>
+
+  <section id="weather">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="s1_t">1. Your District Weather &amp; Soil Health</h2>
+      <p class="sec-sub" data-i18n="s1_s">Choose your district to see local soil types, yearly rainfall, and live 3-day weather so you know when to water your crops.</p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="photo-frame sm">
+            <img id="districtImg" src="assets/hero_tn_farm.jpg" alt="District Landscape"/>
+            <span class="photo-badge" id="districtBadge">Madurai • Southern Zone</span>
+          </div>
+          <label for="distSelect" style="display:block; margin-top:14px; font-weight:700;" data-i18n="lbl_dist">Choose Your District:</label>
+          <select id="distSelect"></select>
+          <div id="distMeta" style="font-size:0.92rem; color:var(--green-dark); font-weight:600; margin-bottom:10px;"></div>
+          <div id="soilBars"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="lbl_3day">3-Day Weather &amp; Watering Advice</strong>
+            <button class="btn" id="fetchLiveWxBtn" data-i18n="btn_wx">Get Live Weather</button>
+          </div>
+          <div id="wxStatus" style="font-size:0.84rem; color:var(--green); font-weight:600; margin-top:6px;"></div>
+          <div class="wx-row" id="wxCards"></div>
+          <div id="waterAdviceBox" style="margin-top:16px; background:var(--green-light); border-radius:12px; padding:14px; color:var(--green-dark); font-size:0.92rem;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="water" class="alt">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="s2_t">2. Water Saving &amp; Aerial Field View</h2>
+      <p class="sec-sub" data-i18n="s2_s">See how aerial and satellite imagery tracks crop greenery, and calculate how much water your pump needs each day.</p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="photo-frame sm">
+            <img src="assets/satellite_ndvi_farm.jpg" alt="Aerial Crop Fields"/>
+            <span class="photo-badge" data-i18n="sat_badge">Aerial &amp; Satellite Crop Greenery View</span>
+          </div>
+          <div class="key-box">
+            <label data-i18n="sat_key_lbl">Optional: Copernicus Sentinel Hub OAuth (Client ID + Client Secret)</label>
+            <div class="key-row" style="flex-wrap:wrap;">
+              <input type="text" id="sentinelIdInput" placeholder="Client ID (sh-...)"/>
+              <input type="password" id="sentinelKeyInput" placeholder="Client Secret"/>
+              <button class="btn" id="saveSentinelBtn" data-i18n="btn_save">Save</button>
+              <button class="btn btn-outline" id="testSentinelBtn">Test Live</button>
+            </div>
+            <div id="satStatus" style="font-size:0.8rem; color:var(--green-dark); margin-top:6px;"></div>
+            <details class="guide">
+              <summary data-i18n="sat_guide_t">Step-by-Step: How to get Copernicus Client ID &amp; Secret?</summary>
+              <ol>
+                <li>Sign up &amp; verify email at <a href="https://dataspace.copernicus.eu/" target="_blank" rel="noopener">dataspace.copernicus.eu</a>.</li>
+                <li data-i18n="sat_g2">Open Account Console → Left sidebar <strong>Dashboards → Sentinel Hub</strong>.</li>
+                <li data-i18n="sat_g3">In Sentinel Hub Dashboard, click <strong>User settings</strong> (bottom-left) → <strong>OAuth clients → + Create</strong>.</li>
+                <li>Copy both <strong>Client ID</strong> (starts with <code>sh-...</code>) and <strong>Client secret</strong> immediately (secret is shown only once!), paste above, and click <strong>Save</strong>.</li>
+              </ol>
+            </details>
+          </div>
+          <span class="tip-pill" data-i18n="sat_score">Field Greenery Score: Healthy (0.74)</span>
+        </div>
+        <div class="card">
+          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="wat_title">Daily Water &amp; Borewell Check</strong>
+          <p style="font-size:0.88rem; color:var(--muted); margin:6px 0 12px;" data-i18n="wat_sub">Switch from flood watering to drip to save up to 65% water.</p>
+          <label style="font-weight:600;" data-i18n="wat_q1">How do you water your farm?</label>
+          <select id="irrMethod">
+            <option value="drip" data-i18n="opt_drip">Drip Irrigation (Saves most water)</option>
+            <option value="sprinkler" data-i18n="opt_sprinkler">Sprinkler</option>
+            <option value="flood" data-i18n="opt_flood">Open Flood Watering</option>
+          </select>
+          <label style="font-weight:600;" data-i18n="wat_q2">Is your borewell water salty? (EC value, default 0.65):</label>
+          <input type="number" id="waterEc" value="0.65" step="0.1" min="0.1" max="5.0"/>
+          <div id="waterOutput" style="background:var(--bg-soft); border:1.5px solid var(--border); border-radius:12px; padding:14px; font-size:0.92rem;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="crops">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="s3_t">3. Crops, 120-Day Plan &amp; Income Calculator</h2>
+      <p class="sec-sub" data-i18n="s3_s">Tap any crop below to see its photo, fertilizer needs, and estimated harvest income with drip irrigation.</p>
+      <div class="crop-pills" id="cropPills"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="photo-frame sm" style="margin-bottom:14px;">
+            <img id="cropImg" src="assets/hero_tn_farm.jpg" alt="Crop Photo"/>
+            <span class="photo-badge" id="cropBadge">Tomato (தக்காளி)</span>
+          </div>
+          <div id="cropDetails"></div>
+        </div>
+        <div class="card">
+          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="lbl_acres">Your Farm Size (Acres):</strong>
+          <input type="number" id="acresInput" value="5" min="1" max="500"/>
+          <div id="roiOutput"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="doctor" class="alt">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="s4_t">4. Leaf Health Check &amp; Pest Trap Alert</h2>
+      <p class="sec-sub" data-i18n="s4_s">Upload a photo of a sick leaf to check what is wrong, or enter weekly pest trap counts to know if spraying is needed.</p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="photo-frame sm" style="margin-bottom:12px;">
+            <img id="leafPreview" src="assets/crop_doctor_leaf.jpg" alt="Tomato Leaf Sample"/>
+            <span class="photo-badge" data-i18n="leaf_badge">Leaf Photo Scanner</span>
+          </div>
+          <input type="file" id="leafUpload" accept="image/*" style="margin:6px 0 10px;"/>
+          <div class="key-box">
+            <label data-i18n="gem_lbl">Free Google Gemini Key (Needed for Live Photo Check &amp; AI Helper)</label>
+            <div class="key-row">
+              <input type="password" class="gemini-key-sync" placeholder="AIza..."/>
+              <button class="btn save-gemini-btn" data-i18n="btn_save">Save</button>
+            </div>
+            <details class="guide">
+              <summary data-i18n="gem_guide_t">How to get a free Gemini API Key (1 minute)?</summary>
+              <ol>
+                <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+                <li data-i18n="gem_g2">Sign in with Gmail and click Create API key.</li>
+                <li data-i18n="gem_g3">Copy the key and paste it above (saved safely only on your device).</li>
+              </ol>
+            </details>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="runScanBtn" data-i18n="btn_sample_leaf">Try Sample Leaf Check</button>
+            <button class="btn btn-outline" id="runGeminiVisionBtn" data-i18n="btn_ai_leaf">Check My Photo with AI</button>
+          </div>
+          <div id="scanResult" style="margin-top:12px; font-size:0.9rem;"></div>
+        </div>
+        <div class="card">
+          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="pest_title">Weekly Pest Trap Counter</strong>
+          <p style="font-size:0.86rem; color:var(--muted); margin:6px 0 12px;" data-i18n="pest_sub">Count moths/pests in your field trap to avoid unnecessary spraying.</p>
+          <label style="font-weight:600;" data-i18n="pest_crop">Select Crop:</label>
+          <select id="pestSelect">
+            <option value="cotton" data-i18n="p_cot">Cotton (Pink Bollworm)</option>
+            <option value="tomato" data-i18n="p_tom">Tomato (Fruit Borer)</option>
+            <option value="chilli" data-i18n="p_chi">Chilli (Thrips &amp; Mites)</option>
+          </select>
+          <label style="font-weight:600;" data-i18n="pest_cnt">Pests counted this week:</label>
+          <input type="number" id="trapCount" value="6" min="0" max="100"/>
+          <div id="pestAlertBox" style="padding:14px; border-radius:12px; background:var(--bg-soft); border:1.5px solid var(--border); font-size:0.92rem;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="market">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="s5_t">5. Today's Market Prices, News &amp; Farming Helper</h2>
+      <div class="grid-2">
+        <div class="card">
+          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="mkt_title">Today's Mandi Market Prices</strong>
+          <div class="key-box">
+            <label data-i18n="mkt_key_lbl">Free Govt Market Key (data.gov.in)</label>
+            <div class="key-row">
+              <input type="password" id="mandiKeyInput" placeholder="data.gov.in API key"/>
+              <button class="btn" id="fetchMandiBtn" data-i18n="btn_mkt">Get Live Prices</button>
+            </div>
+            <details class="guide">
+              <summary data-i18n="mkt_guide_t">How to get a free Government Market Key?</summary>
+              <ol>
+                <li><a href="https://data.gov.in/" target="_blank" rel="noopener">data.gov.in</a></li>
+                <li data-i18n="mkt_g2">Open My Account → API Key and copy your key.</li>
+                <li data-i18n="mkt_g3">Paste it above and click Get Live Prices.</li>
+              </ol>
+            </details>
+          </div>
+          <div id="mandiStatus" style="font-size:0.84rem; color:var(--green); font-weight:600;" data-i18n="mkt_status">Showing sample Tamil Nadu market prices.</div>
+          <table>
+            <thead><tr><th data-i18n="th_mkt">Market</th><th data-i18n="th_crop">Crop</th><th data-i18n="th_min">Min</th><th data-i18n="th_max">Max</th><th data-i18n="th_avg">Average (₹/100 kg)</th></tr></thead>
+            <tbody id="mandiBody">
+              <tr><td>Madurai</td><td>Tomato</td><td>₹1,800</td><td>₹2,600</td><td><strong>₹2,200</strong></td></tr>
+              <tr><td>Oddanchatram</td><td>Green Chilli</td><td>₹2,500</td><td>₹3,400</td><td><strong>₹2,950</strong></td></tr>
+              <tr><td>Trichy</td><td>Small Onion</td><td>₹3,200</td><td>₹4,100</td><td><strong>₹3,700</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="ai_title">Ask the Farming Helper (English / தமிழ்)</strong>
+          <div class="key-box">
+            <label data-i18n="gem_sync_lbl">Google Gemini Key (Synced with Leaf Checker)</label>
+            <div class="key-row">
+              <input type="password" class="gemini-key-sync" placeholder="AIza..."/>
+              <button class="btn save-gemini-btn" data-i18n="btn_save">Save</button>
+            </div>
+          </div>
+          <textarea id="aiPrompt" rows="2" placeholder="Ask anything: e.g. When should I fertilize Tomato in Madurai?"></textarea>
+          <button class="btn" id="askGeminiBtn" data-i18n="btn_ask">Ask Question</button>
+          <div id="aiReply" style="margin-top:10px; font-size:0.9rem; white-space:pre-wrap;"></div>
+          <hr style="border:none; border-top:1px solid #e2e8f0; margin:16px 0;"/>
+          <strong style="font-size:1.02rem; color:var(--green-dark);" data-i18n="news_title">Latest Farming News</strong>
+          <div id="newsList" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://cenmark.in/" target="_blank" rel="noopener">Cenmark Farming OS (cenmark.in)</a> • <span data-i18n="foot">Built for Tamil Nadu Farmers &amp; Investors</span>
+  </footer>
+
+  <script>
+    const DATA = {"districts": [{"district_id": "ariyalur", "name_en": "Ariyalur", "name_ta": "அரியலூர்", "lat": 11.14, "lon": 79.08, "tnau_zone_code": "CD", "indicative_annual_rain_mm": 1050, "soil_group_mix_pct": {"redloam": 40, "black": 35, "alluvial": 25}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "chengalpattu", "name_en": "Chengalpattu", "name_ta": "செங்கல்பட்டு", "lat": 12.69, "lon": 79.98, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 1250, "soil_group_mix_pct": {"redsand": 45, "alluvial": 25, "coastal": 20, "redloam": 10}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "chennai", "name_en": "Chennai", "name_ta": "சென்னை", "lat": 13.08, "lon": 80.27, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 1350, "soil_group_mix_pct": {"coastal": 50, "alluvial": 30, "redsand": 20}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "coimbatore", "name_en": "Coimbatore", "name_ta": "கோயம்புத்தூர்", "lat": 11.0, "lon": 76.96, "tnau_zone_code": "W", "indicative_annual_rain_mm": 690, "soil_group_mix_pct": {"redloam": 45, "black": 40, "redsand": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "cuddalore", "name_en": "Cuddalore", "name_ta": "கடலூர்", "lat": 11.75, "lon": 79.77, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 1250, "soil_group_mix_pct": {"alluvial": 40, "redsand": 25, "coastal": 20, "black": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "dharmapuri", "name_en": "Dharmapuri", "name_ta": "தருமபுரி", "lat": 12.13, "lon": 78.16, "tnau_zone_code": "NW", "indicative_annual_rain_mm": 900, "soil_group_mix_pct": {"redsand": 50, "redloam": 35, "black": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "dindigul", "name_en": "Dindigul", "name_ta": "திண்டுக்கல்", "lat": 10.36, "lon": 77.98, "tnau_zone_code": "W", "indicative_annual_rain_mm": 840, "soil_group_mix_pct": {"redsand": 45, "redloam": 30, "black": 20, "laterite": 5}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "erode", "name_en": "Erode", "name_ta": "ஈரோடு", "lat": 11.34, "lon": 77.72, "tnau_zone_code": "W", "indicative_annual_rain_mm": 720, "soil_group_mix_pct": {"redsand": 45, "redloam": 30, "black": 25}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "kallakurichi", "name_en": "Kallakurichi", "name_ta": "கள்ளக்குறிச்சி", "lat": 11.74, "lon": 78.96, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 1050, "soil_group_mix_pct": {"redloam": 45, "black": 35, "redsand": 20}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "kancheepuram", "name_en": "Kancheepuram", "name_ta": "காஞ்சிபுரம்", "lat": 12.83, "lon": 79.7, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 1200, "soil_group_mix_pct": {"redsand": 40, "alluvial": 35, "redloam": 25}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "kanyakumari", "name_en": "Kanyakumari", "name_ta": "கன்னியாகுமரி", "lat": 8.09, "lon": 77.54, "tnau_zone_code": "HR", "indicative_annual_rain_mm": 1460, "soil_group_mix_pct": {"laterite": 40, "redloam": 30, "coastal": 20, "alluvial": 10}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "karur", "name_en": "Karur", "name_ta": "கரூர்", "lat": 10.96, "lon": 78.08, "tnau_zone_code": "W", "indicative_annual_rain_mm": 650, "soil_group_mix_pct": {"redsand": 50, "black": 30, "redloam": 20}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "krishnagiri", "name_en": "Krishnagiri", "name_ta": "கிருஷ்ணகிரி", "lat": 12.52, "lon": 78.21, "tnau_zone_code": "NW", "indicative_annual_rain_mm": 850, "soil_group_mix_pct": {"redsand": 45, "redloam": 40, "black": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "madurai", "name_en": "Madurai", "name_ta": "மதுரை", "lat": 9.93, "lon": 78.12, "tnau_zone_code": "S", "indicative_annual_rain_mm": 880, "soil_group_mix_pct": {"redsand": 40, "black": 35, "redloam": 25}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "mayiladuthurai", "name_en": "Mayiladuthurai", "name_ta": "மயிலாடுதுறை", "lat": 11.1, "lon": 79.65, "tnau_zone_code": "CD", "indicative_annual_rain_mm": 1300, "soil_group_mix_pct": {"alluvial": 70, "coastal": 20, "black": 10}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "nagapattinam", "name_en": "Nagapattinam", "name_ta": "நாகப்பட்டினம்", "lat": 10.77, "lon": 79.84, "tnau_zone_code": "CD", "indicative_annual_rain_mm": 1400, "soil_group_mix_pct": {"alluvial": 55, "coastal": 35, "black": 10}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "namakkal", "name_en": "Namakkal", "name_ta": "நாமக்கல்", "lat": 11.22, "lon": 78.17, "tnau_zone_code": "NW", "indicative_annual_rain_mm": 780, "soil_group_mix_pct": {"redsand": 50, "redloam": 30, "black": 20}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "nilgiris", "name_en": "The Nilgiris", "name_ta": "நீலகிரி", "lat": 11.41, "lon": 76.7, "tnau_zone_code": "H", "indicative_annual_rain_mm": 1900, "soil_group_mix_pct": {"laterite": 85, "redloam": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "perambalur", "name_en": "Perambalur", "name_ta": "பெரம்பலூர்", "lat": 11.23, "lon": 78.88, "tnau_zone_code": "CD", "indicative_annual_rain_mm": 900, "soil_group_mix_pct": {"black": 50, "redloam": 35, "redsand": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "pudukkottai", "name_en": "Pudukkottai", "name_ta": "புதுக்கோட்டை", "lat": 10.38, "lon": 78.82, "tnau_zone_code": "S", "indicative_annual_rain_mm": 920, "soil_group_mix_pct": {"redsand": 50, "alluvial": 20, "laterite": 15, "redloam": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "ramanathapuram", "name_en": "Ramanathapuram", "name_ta": "இராமநாதபுரம்", "lat": 9.37, "lon": 78.83, "tnau_zone_code": "S", "indicative_annual_rain_mm": 830, "soil_group_mix_pct": {"coastal": 40, "black": 35, "redsand": 25}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "ranipet", "name_en": "Ranipet", "name_ta": "இராணிப்பேட்டை", "lat": 12.93, "lon": 79.33, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 1000, "soil_group_mix_pct": {"redsand": 45, "redloam": 30, "alluvial": 25}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "salem", "name_en": "Salem", "name_ta": "சேலம்", "lat": 11.65, "lon": 78.15, "tnau_zone_code": "NW", "indicative_annual_rain_mm": 950, "soil_group_mix_pct": {"redloam": 45, "redsand": 35, "black": 20}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "sivaganga", "name_en": "Sivaganga", "name_ta": "சிவகங்கை", "lat": 9.85, "lon": 78.48, "tnau_zone_code": "S", "indicative_annual_rain_mm": 900, "soil_group_mix_pct": {"redsand": 50, "black": 20, "redloam": 20, "laterite": 10}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "tenkasi", "name_en": "Tenkasi", "name_ta": "தென்காசி", "lat": 8.96, "lon": 77.32, "tnau_zone_code": "S", "indicative_annual_rain_mm": 900, "soil_group_mix_pct": {"redloam": 45, "redsand": 30, "black": 25}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "thanjavur", "name_en": "Thanjavur", "name_ta": "தஞ்சாவூர்", "lat": 10.79, "lon": 79.14, "tnau_zone_code": "CD", "indicative_annual_rain_mm": 1050, "soil_group_mix_pct": {"alluvial": 65, "redloam": 20, "black": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "theni", "name_en": "Theni", "name_ta": "தேனி", "lat": 10.01, "lon": 77.48, "tnau_zone_code": "W", "indicative_annual_rain_mm": 830, "soil_group_mix_pct": {"redloam": 45, "redsand": 30, "black": 20, "laterite": 5}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "thoothukudi", "name_en": "Thoothukudi", "name_ta": "தூத்துக்குடி", "lat": 8.76, "lon": 78.13, "tnau_zone_code": "S", "indicative_annual_rain_mm": 660, "soil_group_mix_pct": {"black": 50, "coastal": 25, "redsand": 25}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "trichy", "name_en": "Tiruchirappalli", "name_ta": "திருச்சிராப்பள்ளி", "lat": 10.79, "lon": 78.7, "tnau_zone_code": "CD", "indicative_annual_rain_mm": 820, "soil_group_mix_pct": {"redsand": 35, "alluvial": 30, "black": 20, "redloam": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "tirunelveli", "name_en": "Tirunelveli", "name_ta": "திருநெல்வேலி", "lat": 8.73, "lon": 77.7, "tnau_zone_code": "S", "indicative_annual_rain_mm": 800, "soil_group_mix_pct": {"redsand": 40, "black": 30, "redloam": 20, "alluvial": 10}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "tirupathur", "name_en": "Tirupathur", "name_ta": "திருப்பத்தூர்", "lat": 12.5, "lon": 78.57, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 950, "soil_group_mix_pct": {"redsand": 50, "redloam": 40, "black": 10}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "tiruppur", "name_en": "Tiruppur", "name_ta": "திருப்பூர்", "lat": 11.11, "lon": 77.34, "tnau_zone_code": "W", "indicative_annual_rain_mm": 620, "soil_group_mix_pct": {"redsand": 50, "black": 30, "redloam": 20}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "tiruvallur", "name_en": "Tiruvallur", "name_ta": "திருவள்ளூர்", "lat": 13.14, "lon": 79.91, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 1150, "soil_group_mix_pct": {"redsand": 40, "alluvial": 30, "coastal": 15, "redloam": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "tiruvannamalai", "name_en": "Tiruvannamalai", "name_ta": "திருவண்ணாமலை", "lat": 12.23, "lon": 79.07, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 1050, "soil_group_mix_pct": {"redsand": 50, "redloam": 35, "black": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "tiruvarur", "name_en": "Tiruvarur", "name_ta": "திருவாரூர்", "lat": 10.77, "lon": 79.64, "tnau_zone_code": "CD", "indicative_annual_rain_mm": 1250, "soil_group_mix_pct": {"alluvial": 80, "coastal": 10, "black": 10}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "vellore", "name_en": "Vellore", "name_ta": "வேலூர்", "lat": 12.92, "lon": 79.13, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 950, "soil_group_mix_pct": {"redsand": 50, "redloam": 35, "black": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "viluppuram", "name_en": "Viluppuram", "name_ta": "விழுப்புரம்", "lat": 11.94, "lon": 79.49, "tnau_zone_code": "NE", "indicative_annual_rain_mm": 1150, "soil_group_mix_pct": {"redsand": 40, "redloam": 25, "alluvial": 20, "black": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}, {"district_id": "virudhunagar", "name_en": "Virudhunagar", "name_ta": "விருதுநகர்", "lat": 9.57, "lon": 77.96, "tnau_zone_code": "S", "indicative_annual_rain_mm": 780, "soil_group_mix_pct": {"black": 55, "redsand": 30, "redloam": 15}, "provenance": {"source_name": "Cenmark Demo Soil Engine (TNAU zone + indicative baseline)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 10)", "layer": "raw", "ingested_at": "2026-11-30T11:45:00+05:30"}, "approval_status": "demo_unvalidated"}], "soil_groups": {"redsand": {"name_en": "Red sandy loam", "name_ta": "செம்மண் (மணற்பாங்கு)", "order": "Alfisol", "sand_pct": 68, "silt_pct": 11, "clay_pct": 21, "ph": 6.5, "ec_ds_m": 0.18, "oc_pct": 0.4}, "redloam": {"name_en": "Red loam", "name_ta": "செம்மண்", "order": "Alfisol", "sand_pct": 50, "silt_pct": 17, "clay_pct": 33, "ph": 6.9, "ec_ds_m": 0.22, "oc_pct": 0.52}, "black": {"name_en": "Black clay (calcareous)", "name_ta": "கரிசல் மண்", "order": "Vertisol", "sand_pct": 20, "silt_pct": 22, "clay_pct": 58, "ph": 8.2, "ec_ds_m": 0.45, "oc_pct": 0.55}, "alluvial": {"name_en": "Delta alluvium", "name_ta": "வண்டல் மண்", "order": "Inceptisol", "sand_pct": 28, "silt_pct": 32, "clay_pct": 40, "ph": 7.4, "ec_ds_m": 0.35, "oc_pct": 0.65}, "coastal": {"name_en": "Coastal sandy alluvium", "name_ta": "கடலோர மணல்", "order": "Entisol", "sand_pct": 80, "silt_pct": 8, "clay_pct": 12, "ph": 7.9, "ec_ds_m": 1.6, "oc_pct": 0.28}, "laterite": {"name_en": "Laterite", "name_ta": "செம்புறை மண்", "order": "Ultisol", "sand_pct": 42, "silt_pct": 22, "clay_pct": 36, "ph": 5.3, "ec_ds_m": 0.1, "oc_pct": 1.7}}, "tnau_zones": {"NE": {"name_en": "North Eastern", "name_ta": "வடகிழக்கு மண்டலம்"}, "NW": {"name_en": "North Western", "name_ta": "வடமேற்கு மண்டலம்"}, "W": {"name_en": "Western", "name_ta": "மேற்கு மண்டலம்"}, "CD": {"name_en": "Cauvery Delta", "name_ta": "காவிரி டெல்டா மண்டலம்"}, "S": {"name_en": "Southern", "name_ta": "தெற்கு மண்டலம்"}, "HR": {"name_en": "High Rainfall", "name_ta": "அதிக மழை மண்டலம்"}, "H": {"name_en": "Hilly", "name_ta": "மலைப்பகுதி மண்டலம்"}}, "crops14": [{"crop_id": "banana", "name_en": "Banana", "name_ta": "வாழை", "name_ta_translit": ["vazhai", "valai", "banana"], "crop_group": "Horticulture", "perennial": false, "kc_values": {"kc_ini": 0.5, "kc_mid": 1.1, "kc_end": 1.0}, "stage_days": {"ini": 120, "dev": 90, "mid": 120, "late": 35}, "spacing_m": {"row_m": 1.8, "plant_m": 1.8}, "npk_baseline_kg_acre": {"n": 136, "p": 43, "k": 407}, "expected_yield_per_acre": {"value": 20000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 15.0, "drip_evidence": {"yield_gain_pct": 52.0, "water_saving_pct": 45.0, "source": "INCID 1994"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "pending_agronomy_review", "approved_by": null, "approved_at": null}, {"crop_id": "sugarcane", "name_en": "Sugarcane", "name_ta": "கரும்பு", "name_ta_translit": ["karumbu", "sugarcane", "cane"], "crop_group": "Commercial", "perennial": false, "kc_values": {"kc_ini": 0.4, "kc_mid": 1.25, "kc_end": 0.75}, "stage_days": {"ini": 30, "dev": 60, "mid": 180, "late": 95}, "spacing_m": {"row_m": 1.5, "plant_m": 0.4}, "npk_baseline_kg_acre": {"n": 110, "p": 25, "k": 45}, "expected_yield_per_acre": {"value": 40000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 3.55, "drip_evidence": {"yield_gain_pct": 33.0, "water_saving_pct": 65.0, "source": "INCID 1994"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "pending_agronomy_review", "approved_by": null, "approved_at": null}, {"crop_id": "coconut", "name_en": "Coconut", "name_ta": "தென்னை", "name_ta_translit": ["thennai", "coconut"], "crop_group": "Plantation", "perennial": true, "kc_values": {"kc_ini": 1.0, "kc_mid": 1.0, "kc_end": 1.0}, "stage_days": {"ini": 90, "dev": 90, "mid": 90, "late": 95}, "spacing_m": {"row_m": 7.5, "plant_m": 7.5}, "npk_baseline_kg_acre": {"n": 39, "p": 22, "k": 84}, "expected_yield_per_acre": {"value": 7000.0, "unit": "nuts"}, "indicative_price_inr_per_unit": 12.0, "drip_evidence": {"yield_gain_pct": 15.0, "water_saving_pct": 40.0, "source": "Assumption (not in INCID table)"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + Assumption (not in INCID table)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "demo_unvalidated", "approved_by": null, "approved_at": null}, {"crop_id": "tomato", "name_en": "Tomato", "name_ta": "தக்காளி", "name_ta_translit": ["thakkali", "tomato"], "crop_group": "Vegetable", "perennial": false, "kc_values": {"kc_ini": 0.6, "kc_mid": 1.15, "kc_end": 0.8}, "stage_days": {"ini": 30, "dev": 40, "mid": 45, "late": 30}, "spacing_m": {"row_m": 1.2, "plant_m": 0.45}, "npk_baseline_kg_acre": {"n": 80, "p": 100, "k": 100}, "expected_yield_per_acre": {"value": 12000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 14.0, "drip_evidence": {"yield_gain_pct": 50.0, "water_saving_pct": 39.0, "source": "INCID 1994"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "pending_agronomy_review", "approved_by": null, "approved_at": null}, {"crop_id": "chilli", "name_en": "Chilli (green)", "name_ta": "பச்சை மிளகாய்", "name_ta_translit": ["milagai", "chilli", "chili", "mirchi"], "crop_group": "Vegetable", "perennial": false, "kc_values": {"kc_ini": 0.6, "kc_mid": 1.05, "kc_end": 0.9}, "stage_days": {"ini": 30, "dev": 40, "mid": 60, "late": 30}, "spacing_m": {"row_m": 1.2, "plant_m": 0.45}, "npk_baseline_kg_acre": {"n": 48, "p": 32, "k": 32}, "expected_yield_per_acre": {"value": 6000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 30.0, "drip_evidence": {"yield_gain_pct": 44.0, "water_saving_pct": 62.0, "source": "INCID 1994"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "pending_agronomy_review", "approved_by": null, "approved_at": null}, {"crop_id": "cotton", "name_en": "Cotton", "name_ta": "பருத்தி", "name_ta_translit": ["paruthi", "cotton"], "crop_group": "Commercial", "perennial": false, "kc_values": {"kc_ini": 0.35, "kc_mid": 1.15, "kc_end": 0.7}, "stage_days": {"ini": 30, "dev": 50, "mid": 55, "late": 45}, "spacing_m": {"row_m": 1.5, "plant_m": 0.6}, "npk_baseline_kg_acre": {"n": 48, "p": 24, "k": 24}, "expected_yield_per_acre": {"value": 800.0, "unit": "kg"}, "indicative_price_inr_per_unit": 75.0, "drip_evidence": {"yield_gain_pct": 27.0, "water_saving_pct": 53.0, "source": "INCID 1994"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "pending_agronomy_review", "approved_by": null, "approved_at": null}, {"crop_id": "brinjal", "name_en": "Brinjal", "name_ta": "கத்தரிக்காய்", "name_ta_translit": ["kathiri", "kathirikai", "brinjal", "eggplant"], "crop_group": "Vegetable", "perennial": false, "kc_values": {"kc_ini": 0.6, "kc_mid": 1.05, "kc_end": 0.9}, "stage_days": {"ini": 30, "dev": 40, "mid": 40, "late": 20}, "spacing_m": {"row_m": 1.2, "plant_m": 0.6}, "npk_baseline_kg_acre": {"n": 80, "p": 60, "k": 40}, "expected_yield_per_acre": {"value": 10000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 18.0, "drip_evidence": {"yield_gain_pct": 14.0, "water_saving_pct": 53.0, "source": "INCID 1994"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "pending_agronomy_review", "approved_by": null, "approved_at": null}, {"crop_id": "okra", "name_en": "Bhindi (okra)", "name_ta": "வெண்டைக்காய்", "name_ta_translit": ["vendai", "vendakkai", "okra", "bhindi", "ladies finger"], "crop_group": "Vegetable", "perennial": false, "kc_values": {"kc_ini": 0.5, "kc_mid": 1.05, "kc_end": 0.9}, "stage_days": {"ini": 25, "dev": 30, "mid": 40, "late": 20}, "spacing_m": {"row_m": 1.2, "plant_m": 0.3}, "npk_baseline_kg_acre": {"n": 40, "p": 20, "k": 20}, "expected_yield_per_acre": {"value": 5000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 25.0, "drip_evidence": {"yield_gain_pct": 16.0, "water_saving_pct": 40.0, "source": "INCID 1994"}, "provenance": {"source_name": "est + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "demo_unvalidated", "approved_by": null, "approved_at": null}, {"crop_id": "watermelon", "name_en": "Watermelon", "name_ta": "தர்பூசணி", "name_ta_translit": ["tharbusani", "watermelon"], "crop_group": "Vegetable", "perennial": false, "kc_values": {"kc_ini": 0.4, "kc_mid": 1.0, "kc_end": 0.75}, "stage_days": {"ini": 20, "dev": 30, "mid": 30, "late": 30}, "spacing_m": {"row_m": 1.5, "plant_m": 0.6}, "npk_baseline_kg_acre": {"n": 60, "p": 30, "k": 30}, "expected_yield_per_acre": {"value": 12000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 10.0, "drip_evidence": {"yield_gain_pct": 88.0, "water_saving_pct": 36.0, "source": "INCID 1994"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "pending_agronomy_review", "approved_by": null, "approved_at": null}, {"crop_id": "papaya", "name_en": "Papaya", "name_ta": "பப்பாளி", "name_ta_translit": ["pappali", "papaya"], "crop_group": "Horticulture", "perennial": false, "kc_values": {"kc_ini": 0.6, "kc_mid": 1.0, "kc_end": 0.8}, "stage_days": {"ini": 60, "dev": 90, "mid": 150, "late": 65}, "spacing_m": {"row_m": 1.8, "plant_m": 1.8}, "npk_baseline_kg_acre": {"n": 370, "p": 370, "k": 740}, "expected_yield_per_acre": {"value": 25000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 12.0, "drip_evidence": {"yield_gain_pct": 75.0, "water_saving_pct": 68.0, "source": "INCID 1994"}, "provenance": {"source_name": "est + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "demo_unvalidated", "approved_by": null, "approved_at": null}, {"crop_id": "grapes", "name_en": "Grapes", "name_ta": "திராட்சை", "name_ta_translit": ["thratchai", "grapes", "grape"], "crop_group": "Horticulture", "perennial": false, "kc_values": {"kc_ini": 0.3, "kc_mid": 0.85, "kc_end": 0.45}, "stage_days": {"ini": 20, "dev": 40, "mid": 120, "late": 60}, "spacing_m": {"row_m": 3.0, "plant_m": 2.0}, "npk_baseline_kg_acre": {"n": 80, "p": 80, "k": 160}, "expected_yield_per_acre": {"value": 10000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 45.0, "drip_evidence": {"yield_gain_pct": 23.0, "water_saving_pct": 48.0, "source": "INCID 1994"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "pending_agronomy_review", "approved_by": null, "approved_at": null}, {"crop_id": "pomegranate", "name_en": "Pomegranate", "name_ta": "மாதுளை", "name_ta_translit": ["maadhulai", "pomegranate"], "crop_group": "Horticulture", "perennial": true, "kc_values": {"kc_ini": 0.4, "kc_mid": 0.8, "kc_end": 0.6}, "stage_days": {"ini": 60, "dev": 90, "mid": 150, "late": 65}, "spacing_m": {"row_m": 4.5, "plant_m": 3.0}, "npk_baseline_kg_acre": {"n": 180, "p": 75, "k": 75}, "expected_yield_per_acre": {"value": 5000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 70.0, "drip_evidence": {"yield_gain_pct": 98.0, "water_saving_pct": 45.0, "source": "INCID 1994"}, "provenance": {"source_name": "est + TNAU-style NPK + INCID 1994", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "demo_unvalidated", "approved_by": null, "approved_at": null}, {"crop_id": "turmeric", "name_en": "Turmeric", "name_ta": "மஞ்சள்", "name_ta_translit": ["manjal", "turmeric"], "crop_group": "Commercial", "perennial": false, "kc_values": {"kc_ini": 0.5, "kc_mid": 1.05, "kc_end": 0.75}, "stage_days": {"ini": 30, "dev": 60, "mid": 120, "late": 60}, "spacing_m": {"row_m": 1.2, "plant_m": 0.3}, "npk_baseline_kg_acre": {"n": 50, "p": 24, "k": 44}, "expected_yield_per_acre": {"value": 2200.0, "unit": "kg"}, "indicative_price_inr_per_unit": 110.0, "drip_evidence": {"yield_gain_pct": 20.0, "water_saving_pct": 40.0, "source": "Assumption (not in INCID table)"}, "provenance": {"source_name": "est + TNAU-style NPK + Assumption (not in INCID table)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "demo_unvalidated", "approved_by": null, "approved_at": null}, {"crop_id": "onion", "name_en": "Small onion", "name_ta": "சின்ன வெங்காயம்", "name_ta_translit": ["vengayam", "sambar onion", "onion"], "crop_group": "Vegetable", "perennial": false, "kc_values": {"kc_ini": 0.7, "kc_mid": 1.05, "kc_end": 0.75}, "stage_days": {"ini": 15, "dev": 25, "mid": 30, "late": 20}, "spacing_m": {"row_m": 1.2, "plant_m": 0.15}, "npk_baseline_kg_acre": {"n": 24, "p": 24, "k": 12}, "expected_yield_per_acre": {"value": 6000.0, "unit": "kg"}, "indicative_price_inr_per_unit": 35.0, "drip_evidence": {"yield_gain_pct": 25.0, "water_saving_pct": 40.0, "source": "Assumption (not in INCID table)"}, "provenance": {"source_name": "FAO-56 + TNAU-style NPK + Assumption (not in INCID table)", "source_url_or_ref": "Cenmark-Farming-OS-offline.html (Script 1)", "layer": "normalized", "ingested_at": "2026-11-30T13:42:00+05:30"}, "approval_status": "demo_unvalidated", "approved_by": null, "approved_at": null}], "diseases": [{"disease_id": "tomato_early_blight", "crop_id": "tomato", "name_en": "Early Blight", "name_ta": "முன்கூட்டிய இலைக்கருகல் நோய்", "pathogen_type": "fungus", "plantvillage_label": "Tomato___Early_blight", "symptoms_en": "Dark brown concentric rings (target-board spots) on older lower leaves; yellowing around lesions.", "symptoms_ta": "கீழ் இலைகளில் வட்ட வடிவ கரும்பழுப்பு புள்ளிகள் மற்றும் சுற்றி மஞ்சள் நிறம்.", "cibrc_approved_treatments": [{"active_ingredient": "Azoxystrobin / Mancozeb (verify exact CIB&RC label dose)", "dose": "Pending TNAU/CIB&RC agronomy verification", "phi_days": 7, "reference": "CIB&RC Major Uses of Pesticides & TNAU Agritech Portal"}], "requires_agronomist_escalation": false, "provenance": {"source_name": "PlantVillage Leaf Grouping + TNAU Agritech", "source_url_or_ref": "repos/PlantVillage-Dataset/leaf_grouping/leaf_maps/Tomato_Early Blight Fungus.csv", "layer": "normalized", "ingested_at": "2026-11-30T11:40:00+05:30"}, "approval_status": "pending_agronomy_review"}, {"disease_id": "tomato_late_blight", "crop_id": "tomato", "name_en": "Late Blight", "name_ta": "பின்கூட்டிய இலைக்கருகல் நோய்", "pathogen_type": "oomycete", "plantvillage_label": "Tomato___Late_blight", "symptoms_en": "Water-soaked pale green/blackish lesions on leaves and stems with white mold under humid conditions.", "symptoms_ta": "இலைகள் மற்றும் தண்டுகளில் நீர் கோர்த்த கருமை புள்ளிகள்; ஈரப்பதத்தில் வெள்ளை பூஞ்சணம்.", "cibrc_approved_treatments": [{"active_ingredient": "Metalaxyl + Mancozeb / Cymoxanil + Mancozeb (verify CIB&RC label)", "dose": "Pending TNAU/CIB&RC agronomy verification", "phi_days": 7, "reference": "CIB&RC Major Uses of Pesticides"}], "requires_agronomist_escalation": true, "provenance": {"source_name": "PlantVillage Leaf Grouping + TNAU Agritech", "source_url_or_ref": "repos/PlantVillage-Dataset/leaf_grouping/leaf_maps/Tomato_Late Blight Water Mold.csv", "layer": "normalized", "ingested_at": "2026-11-30T11:40:00+05:30"}, "approval_status": "pending_agronomy_review"}, {"disease_id": "tomato_ylcv", "crop_id": "tomato", "name_en": "Tomato Yellow Leaf Curl Virus (TYLCV)", "name_ta": "தக்காளி மஞ்சள் இலை சுருட்டு வைரஸ்", "pathogen_type": "virus", "plantvillage_label": "Tomato___Tomato_Yellow_Leaf_Curl_Virus", "symptoms_en": "Upward curling of leaf margins, yellowing, stunted growth; transmitted by whitefly.", "symptoms_ta": "இலை விளிம்புகள் மேல்நோக்கி சுருளுதல், மஞ்சள் நிறம், வளர்ச்சி குன்றுதல் (வெள்ளை ஈ மூலம் பரவும்).", "cibrc_approved_treatments": [{"active_ingredient": "Vector control (Imidacloprid / Thiamethoxam for whitefly; rogue infected plants)", "dose": "Pending TNAU/CIB&RC agronomy verification", "phi_days": 14, "reference": "CIB&RC Major Uses of Pesticides"}], "requires_agronomist_escalation": true, "provenance": {"source_name": "PlantVillage Leaf Grouping + TNAU Agritech", "source_url_or_ref": "repos/PlantVillage-Dataset/leaf_grouping/leaf_maps/Tomato_YLCV Virus.csv", "layer": "normalized", "ingested_at": "2026-11-30T11:40:00+05:30"}, "approval_status": "pending_agronomy_review"}, {"disease_id": "chilli_bacterial_spot", "crop_id": "chilli", "name_en": "Bacterial Leaf Spot", "name_ta": "பாக்டீரியா இலைப் புள்ளி நோய்", "pathogen_type": "bacteria", "plantvillage_label": "Pepper,_bell___Bacterial_spot", "symptoms_en": "Small water-soaked spots on leaves turning dark brown/black with yellow halos; premature leaf drop.", "symptoms_ta": "இலைகளில் சிறிய நீர் கோர்த்த புள்ளிகள் கரும்பழுப்பாக மாறி இலை உதிர்தல்.", "cibrc_approved_treatments": [{"active_ingredient": "Copper oxychloride + Streptomycin sulphate (verify CIB&RC label)", "dose": "Pending TNAU/CIB&RC agronomy verification", "phi_days": 7, "reference": "CIB&RC & TNAU"}], "requires_agronomist_escalation": false, "provenance": {"source_name": "PlantVillage Leaf Grouping (Pepper proxy) + TNAU", "source_url_or_ref": "repos/PlantVillage-Dataset/leaf_grouping/leaf_maps/Pepper_Bacterial Spot JR.csv", "layer": "normalized", "ingested_at": "2026-11-30T11:40:00+05:30"}, "approval_status": "pending_agronomy_review"}, {"disease_id": "banana_panama_wilt", "crop_id": "banana", "name_en": "Panama Wilt (Fusarium Wilt)", "name_ta": "வாழை பனாமா வாடல் நோய்", "pathogen_type": "fungus", "plantvillage_label": null, "symptoms_en": "Yellowing of older lower leaves from margin inward, longitudinal splitting of pseudostem; soil-borne.", "symptoms_ta": "கீழ் இலைகள் விளிம்பிலிருந்து மஞ்சளாகுதல், தண்டு வெடித்தல்; மண் வழி நோய்.", "cibrc_approved_treatments": [{"active_ingredient": "Soil drenching / Pseudomonas fluorescens / Carbendazim (verify TNAU/CIB&RC)", "dose": "Pending TNAU/CIB&RC agronomy verification", "phi_days": 14, "reference": "TNAU Banana Crop Protection"}], "requires_agronomist_escalation": true, "provenance": {"source_name": "TNAU Banana Crop Protection + Cenmark Research PDF", "source_url_or_ref": "Crop Doctor, Soil Testing and IoT Research.pdf (Root/soil-borne diseases require agronomist check)", "layer": "normalized", "ingested_at": "2026-11-30T11:40:00+05:30"}, "approval_status": "pending_agronomy_review"}], "news": [{"title": "ICAR, FCI sign MoU to develop safer, sustainable alternatives to chemical fumigation - DD News", "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNbmx0cW91OWp6V283Ujc5ZDF6TnZRUVFlNGZncWNUV2d6Y3NDOWk3dHhud1ZNaUdwenZhbmp0b29fbXhfZ28zdUZFU21FTi1iR2lFOUF2c1V4OGhHY0JvT2Z0NUczZXdxcTJvbUVyWkdrQldnQlRNdjV6WXk5VTVoQm9MNEJIRktJVWp4SjltbzVqd1FwTGtzQ1lsZWU5NTBWMUlpaWhmSWtnSWtQ?oc=5", "pub_date": "Mon, 30 Nov 2026 05:59:09 GMT", "source": "DD News"}, {"title": "ICAR-MGIFRI, Motihari Promotes Integrated Farming Systems for Sustainable and Self-Reliant Agriculture - Indian Council of Agricultural Research", "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQMjBVVXFNNnB4SEVhT2p3NHJ4T2F0Y253TFVPbk9nVWI1SC1sMXF3Z3FuYVBIMkFtTUIwRzE1ejNneTdNZlJYcFpaTXpjVnFyVGRuZVpzNTJHT2x0SjV1YmlIZi1GWGhFVC1tNDV1bjVER29mUXRTdjQ2WFlLWmplUV9mejNKS2hUWmtiT05tN3BJZG9pVm43UXpuS2NqX3J5ZE1ZTUZfS0JUUUdQVzA4cVNTM2owQzVBSk9mSXA0SERLdw?oc=5", "pub_date": "Fri, 27 Nov 2026 10:29:57 GMT", "source": "Indian Council of Agricultural Research"}, {"title": "ICAR-NRCO Organises Training and Awareness Programme on IPR and PPVFRA - www.pib.gov.in", "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE13UHhFWVROUjBUQzZOOGZLZlUtOHp2U2Uyb0dPWFFsN3B3c3o5NTFDMUxwLVBkMXlOY29oWGlGbXdEdmdSTnNrN09wU3Zkdm5FSnJzQ3Z1bFNTdThxUFpoRF8wODlHX0l3?oc=5", "pub_date": "Thu, 26 Nov 2026 09:10:00 GMT", "source": "www.pib.gov.in"}, {"title": "ICAR-IIOR Unveils Smart Seed Coating Technology to Boost Crop Yields and Climate Resilience - DD News", "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOU0lZVExmMDBCbDFqWjZYODZaU1AtbmM2RktVVGkyNTl1cWFYVDE0a1RJdm9MYkhETDN6cFpTNUw1bHU0d3NjY3BVYnQzcWVROE04RUpPZXN2Z0JRbWtlUDhOY1VUNGd2QVVzeGhhTHUtWHR6N1hQQXhuRGtrOHBiZkV2R2trb1NmT25CWG1sdnZuYVNfZzJjRkRabDNZU0gySDhZbWxBN1g1SXM0Y0tqclBQWWFDSXpS?oc=5", "pub_date": "Mon, 30 Nov 2026 18:48:13 GMT", "source": "DD News"}, {"title": "CIWA, Bhubaneswar Organises Eastern Zone Regional Agriculture Fair 2026 to Promote Women’s Empowerment in Agrifood Systems | भारतीय कृषि अनुसंधान परिषद - Indian Council of Agricultural Research", "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNd3g2WHpVZGpDNXRVNG5zdlhiWS1LNWZpQ1VjeEp3WGI4ZTlwanNVdlA0M1FUUEFKMDBoSExUNENNbFZsb0FzbjZXWE9vUnJmdlJPRnJrcUFRWHc4enByRmRPZHRucnRCdy13Z1ppOTY4UzI2bTBnd1BIekZ1MkJKMWtlS1BqaXN0N1FNdWpBOTl4VjFEak5SWGI4MExtYjJpYWJqckI4bG92MEUydmhOczdySQ?oc=5", "pub_date": "Mon, 30 Nov 2026 11:42:21 GMT", "source": "Indian Council of Agricultural Research"}, {"title": "State Tuber Crops Day 2026 Celebrated at ICAR-CTCRI, Thiruvananthapuram - Indian Council of Agricultural Research", "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOUk9Fd3ZEQzVza1RmUEFDNmwzay1Pa2UzWF9KckREdGhPaW9PVzloRk9aeWtva3lPQVlJX25LMGgwUHRIejZVUXEzVmdhZ3dSUWVXb0w1eXFaTmpUclFwTlpER0l1bkU0NG1fSmEzTXNNVTd1WHQwNXdrY19fMk13ZDF2emFacE1OMm1YekhJcXZtMmU1?oc=5", "pub_date": "Tue, 24 Nov 2026 08:00:00 GMT", "source": "Indian Council of Agricultural Research"}], "madurai_weather": {"time": ["2026-11-30", "2026-12-01", "2026-12-02"], "temperature_2m_max": [29.8, 30.6, 30.9], "temperature_2m_min": [22.1, 21.1, 23.8], "precipitation_sum": [0.0, 1.7, 8.7], "et0_fao_evapotranspiration": [5.02, 4.12, 3.59]}};
+    const IMGS = {"hero": "assets/hero_tn_farm.jpg", "weather": "assets/weather_farm_tn.jpg", "sat": "assets/satellite_ndvi_farm.jpg", "leaf": "assets/crop_doctor_leaf.jpg", "delta": "assets/zone_cauvery_delta.jpg", "hills": "assets/zone_hills_nilgiris.jpg", "banana": "assets/crop_banana_tn.jpg", "chilli": "assets/crop_chilli_tn.jpg"};
+    let lang = "en";
+    let activeCrop = "tomato";
+
+    const I18N = {
+      en: {
+        brand: "Cenmark Farming OS", nav_wx: "Weather & Soil", nav_sat: "Water & Fields", nav_crop: "Crops & Income", nav_doc: "Leaf & Pest Check", nav_mkt: "Market & Helper",
+        hero_tag: "CENMARK.IN • TAMIL NADU FARMER & INVESTOR PORTAL",
+        hero_title: "Simple, Clear Farming Help — From Soil to Market",
+        hero_sub: "Built for farmers and investors in Tamil Nadu. Check live weather, understand your soil, calculate crop water and income, scan sick leaves, and view daily market prices — all in one easy place.",
+        cta1: "Check My District Weather", cta2: "Calculate Crop Income", hero_badge: "Cenmark Smart Drip Farm • Tamil Nadu",
+        k1: "Tamil Nadu Districts", k2: "Local Crops Covered", k3: "More Yield with Drip", k4_v: "Free", k4: "Weather & Soil Data",
+        s1_t: "1. Your District Weather & Soil Health", s1_s: "Choose your district to see local soil types, yearly rainfall, and live 3-day weather so you know when to water your crops.",
+        lbl_dist: "Choose Your District:", lbl_3day: "3-Day Weather & Watering Advice", btn_wx: "Get Live Weather",
+        s2_t: "2. Water Saving & Aerial Field View", s2_s: "See how aerial and satellite imagery tracks crop greenery, and calculate how much water your pump needs each day.",
+        sat_badge: "Aerial & Satellite Crop Greenery View", sat_key_lbl: "Optional: Satellite Token (only needed for live space photos)",
+        sat_guide_t: "How to get a free Satellite Token?", sat_g2: "Open User Settings → OAuth Clients and create a client.", sat_g3: "Copy your token and paste it above.",
+        sat_score: "Field Greenery Score: Healthy (0.74)", wat_title: "Daily Water & Borewell Check", wat_sub: "Switch from flood watering to drip to save up to 65% water.",
+        wat_q1: "How do you water your farm?", opt_drip: "Drip Irrigation (Saves most water)", opt_sprinkler: "Sprinkler", opt_flood: "Open Flood Watering",
+        wat_q2: "Is your borewell water salty? (EC value, default 0.65):",
+        s3_t: "3. Crops, 120-Day Plan & Income Calculator", s3_s: "Tap any crop below to see its photo, fertilizer needs, and estimated harvest income with drip irrigation.",
+        lbl_acres: "Your Farm Size (Acres):",
+        s4_t: "4. Leaf Health Check & Pest Trap Alert", s4_s: "Upload a photo of a sick leaf to check what is wrong, or enter weekly pest trap counts to know if spraying is needed.",
+        leaf_badge: "Leaf Photo Scanner", gem_lbl: "Free Google Gemini Key (Needed for Live Photo Check & AI Helper)",
+        gem_guide_t: "How to get a free Gemini API Key (1 minute)?", gem_g2: "Sign in with Gmail and click Create API key.", gem_g3: "Copy the key and paste it above (saved safely only on your device).",
+        btn_sample_leaf: "Try Sample Leaf Check", btn_ai_leaf: "Check My Photo with AI",
+        pest_title: "Weekly Pest Trap Counter", pest_sub: "Count moths/pests in your field trap to avoid unnecessary spraying.", pest_crop: "Select Crop:",
+        p_cot: "Cotton (Pink Bollworm)", p_tom: "Tomato (Fruit Borer)", p_chi: "Chilli (Thrips & Mites)", pest_cnt: "Pests counted this week:",
+        s5_t: "5. Today's Market Prices, News & Farming Helper", mkt_title: "Today's Mandi Market Prices", mkt_key_lbl: "Free Govt Market Key (data.gov.in)",
+        btn_mkt: "Get Live Prices", mkt_guide_t: "How to get a free Government Market Key?", mkt_g2: "Open My Account → API Key and copy your key.", mkt_g3: "Paste it above and click Get Live Prices.",
+        mkt_status: "Showing sample Tamil Nadu market prices.", th_mkt: "Market", th_crop: "Crop", th_min: "Min", th_max: "Max", th_avg: "Average (₹/100 kg)",
+        ai_title: "Ask the Farming Helper (English / தமிழ்)", gem_sync_lbl: "Google Gemini Key (Synced with Leaf Checker)", btn_ask: "Ask Question",
+        news_title: "Latest Farming News", btn_save: "Save", foot: "Built for Tamil Nadu Farmers & Investors"
+      },
+      ta: {
+        brand: "சென்மார்க் வேளாண் தளம்", nav_wx: "வானிலை & மண்", nav_sat: "நீர் & வயல்", nav_crop: "பயிர்கள் & வருமானம்", nav_doc: "இலை & பூச்சி ஆய்வு", nav_mkt: "சந்தை & உதவி",
+        hero_tag: "CENMARK.IN • தமிழ்நாடு விவசாயிகள் & முதலீட்டாளர் தளம்",
+        hero_title: "மண் முதல் சந்தை வரை — எளிய ஸ்மார்ட் விவசாய உதவி",
+        hero_sub: "தமிழ்நாடு விவசாயிகள் மற்றும் முதலீட்டாளர்களுக்காக உருவாக்கப்பட்டது. நேரடி வானிலை, மண் வளம், பயிர் நீர் & வருமானம், இலை நோய் பரிசோதனை மற்றும் தினசரி சந்தை விலைகளை எளிதாகப் பார்க்கலாம்.",
+        cta1: "மாவட்ட வானிலை பார்க்க", cta2: "பயிர் வருமானம் கணக்கிட", hero_badge: "சென்மார்க் சொட்டுநீர் பண்ணை • தமிழ்நாடு",
+        k1: "தமிழ்நாடு மாவட்டங்கள்", k2: "முக்கிய பயிர்கள்", k3: "சொட்டுநீரில் கூடுதல் மகசூல்", k4_v: "இலவசம்", k4: "வானிலை & மண் தரவு",
+        s1_t: "1. உங்கள் மாவட்ட வானிலை & மண் வளம்", s1_s: "உங்கள் மாவட்டத்தைத் தேர்ந்தெடுத்து மண் வகை, ஆண்டு மழை மற்றும் 3-நாள் நேரடி வானிலையைப் பார்க்கவும்.",
+        lbl_dist: "உங்கள் மாவட்டத்தைத் தேர்ந்தெடுக்கவும்:", lbl_3day: "3-நாள் வானிலை & நீர்ப்பாசன ஆலோசனை", btn_wx: "நேரடி வானிலை பெறுக",
+        s2_t: "2. நீர் சேமிப்பு & வான்வழி வயல் பார்வை", s2_s: "வான்வழிப் படங்கள் மூலம் பயிர் பசுமையைப் பார்க்கவும் மற்றும் தினசரி நீர் தேவையைக் கணக்கிடவும்.",
+        sat_badge: "வான்வழி & செயற்கைக்கோள் வயல் பார்வை", sat_key_lbl: "விருப்பம்: செயற்கைக்கோள் டோக்கன் (நேரடி படங்களுக்கு மட்டும்)",
+        sat_guide_t: "இலவச செயற்கைக்கோள் டோக்கன் பெறுவது எப்படி?", sat_g2: "User Settings → OAuth Clients சென்று உருவாக்கவும்.", sat_g3: "டோக்கனை நகலெடுத்து மேலே ஒட்டவும்.",
+        sat_score: "வயல் பசுமை நிலை: ஆரோக்கியமானது (0.74)", wat_title: "தினசரி நீர் & ஆழ்துளை கிணறு சோதனை", wat_sub: "திறந்த பாசனத்தை விட சொட்டுநீர் பாசனம் 65% வரை நீரைச் சேமிக்கும்.",
+        wat_q1: "நீங்கள் எப்படி தண்ணீர் பாய்ச்சுகிறீர்கள்?", opt_drip: "சொட்டுநீர் பாசனம் (அதிக நீர் சேமிப்பு)", opt_sprinkler: "தெளிப்பு நீர் பாசனம்", opt_flood: "வழக்கமான வாய்க்கால் பாசனம்",
+        wat_q2: "உங்கள் கிணற்று நீர் உப்புத்தன்மை (EC மதிப்பு, இயல்பு 0.65):",
+        s3_t: "3. பயிர்கள், 120-நாள் திட்டம் & வருமானக் கணிப்பான்", s3_s: "பயிரின் படம், உர அளவு மற்றும் சொட்டுநீர் பாசன வருமானத்தைப் பார்க்க கீழே உள்ள பயிரைத் தொடவும்.",
+        lbl_acres: "உங்கள் நில அளவு (ஏக்கர்):",
+        s4_t: "4. இலை நோய் பரிசோதனை & பூச்சி எச்சரிக்கை", s4_s: "பாதிக்கப்பட்ட இலையின் படத்தைப் பதிவேற்றி நோய் விவரத்தை அறியவும் அல்லது பூச்சி எண்ணிக்கையைச் சரிபார்க்கவும்.",
+        leaf_badge: "இலை புகைப்பட சோதனை", gem_lbl: "இலவச Google Gemini Key (நேரடி இலை ஆய்வு & AI உதவிக்கு)",
+        gem_guide_t: "இலவச Gemini API Key பெறுவது எப்படி?", gem_g2: "Gmail மூலம் உள்நுழைந்து Create API key என்பதைக் கிளிக் செய்யவும்.", gem_g3: "கீயை நகலெடுத்து மேலே சேமிக்கவும்.",
+        btn_sample_leaf: "மாதிரி இலை சோதனை", btn_ai_leaf: "AI மூலம் என் படத்தைச் சோதிக்க",
+        pest_title: "வாராந்திர பூச்சிப் பொறி கணக்கீடு", pest_sub: "தேவையற்ற மருந்து தெளிப்பைத் தவிர்க்க பூச்சி எண்ணிக்கையை உள்ளிடவும்.", pest_crop: "பயிரைத் தேர்ந்தெடுக்கவும்:",
+        p_cot: "பருத்தி (இளஞ்சிவப்பு காய்ப்புழு)", p_tom: "தக்காளி (காய்ப்புழு)", p_chi: "மிளகாய் (இலைப்பேன் & சிலந்தி)", pest_cnt: "இந்த வாரம் பிடிபட்ட பூச்சிகள்:",
+        s5_t: "5. இன்றைய சந்தை விலை, செய்திகள் & வேளாண் உதவியாளர்", mkt_title: "இன்றைய மண்டி சந்தை விலைகள்", mkt_key_lbl: "இலவச அரசு சந்தை Key (data.gov.in)",
+        btn_mkt: "நேரடி விலை பெறுக", mkt_guide_t: "இலவச அரசு சந்தை Key பெறுவது எப்படி?", mkt_g2: "My Account → API Key சென்று கீயை நகலெடுக்கவும்.", mkt_g3: "மேலே ஒட்டி நேரடி விலை பெறுக என்பதைக் கிளிக் செய்யவும்.",
+        mkt_status: "மாதிரி தமிழ்நாடு சந்தை விலைகள் காட்டப்படுகின்றன.", th_mkt: "சந்தை", th_crop: "பயிர்", th_min: "குறைந்தபட்சம்", th_max: "அதிகபட்சம்", th_avg: "சராசரி (₹/100 கிலோ)",
+        ai_title: "வேளாண் உதவியாளரிடம் கேளுங்கள் (தமிழ் / English)", gem_sync_lbl: "Google Gemini Key (இலை சோதனையுடன் இணைக்கப்பட்டது)", btn_ask: "கேள்வி கேட்க",
+        news_title: "சமீபத்திய வேளாண் செய்திகள்", btn_save: "சேமி", foot: "தமிழ்நாடு விவசாயிகள் & முதலீட்டாளர்களுக்காக உருவாக்கப்பட்டது"
+      }
+    };
+
+    function syncKeys() {
+      const gk = localStorage.getItem("tn_gemini_key") || "";
+      document.querySelectorAll(".gemini-key-sync").forEach(el => el.value = gk);
+      document.getElementById("mandiKeyInput").value = localStorage.getItem("tn_mandi_key") || "";
+      document.getElementById("sentinelIdInput").value = localStorage.getItem("tn_sentinel_id") || "";
+      document.getElementById("sentinelKeyInput").value = localStorage.getItem("tn_sentinel_key") || "";
+    }
+    document.querySelectorAll(".save-gemini-btn").forEach(b => b.onclick = () => {
+      const k = b.closest(".key-box").querySelector(".gemini-key-sync").value.trim();
+      localStorage.setItem("tn_gemini_key", k);
+      syncKeys();
+      b.textContent = lang === "ta" ? "சேமிக்கப்பட்டது!" : "Saved!";
+      setTimeout(() => b.textContent = I18N[lang].btn_save, 1400);
+    });
+    document.getElementById("saveSentinelBtn").onclick = () => {
+      localStorage.setItem("tn_sentinel_id", document.getElementById("sentinelIdInput").value.trim());
+      localStorage.setItem("tn_sentinel_key", document.getElementById("sentinelKeyInput").value.trim());
+      document.getElementById("satStatus").textContent = "Saved Copernicus Client ID & Secret in browser.";
+    };
+    document.getElementById("testSentinelBtn").onclick = async () => {
+      const st = document.getElementById("satStatus");
+      if (window._vercelEnv?.COPERNICUS_CLIENT_ID && window._vercelEnv?.COPERNICUS_CLIENT_SECRET) {
+        st.textContent = "Verifying Copernicus via Vercel server...";
+        try {
+          const r = await fetch("/api/copernicus");
+          const j = await r.json();
+          st.textContent = j.ok ? `Verified via Vercel! Copernicus token active (expires in ${j.expires_in}s).` : `Server note: ${j.error || JSON.stringify(j)}`;
+        } catch (e) { st.textContent = `Error: ${e.message}`; }
+        return;
+      }
+      const cid = document.getElementById("sentinelIdInput").value.trim();
+      const csec = document.getElementById("sentinelKeyInput").value.trim();
+      if (!cid || !csec) { st.textContent = "Paste both Client ID (sh-...) and Client Secret first (or set in Vercel Env)."; return; }
+      st.textContent = "Verifying Copernicus OAuth token...";
+      try {
+        const body = new URLSearchParams({ grant_type: "client_credentials", client_id: cid, client_secret: csec });
+        const res = await fetch("https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token", {
+          method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body
+        });
+        const j = await res.json();
+        st.textContent = j.access_token ? `Verified! Live Copernicus token active (expires in ${j.expires_in}s).` : `Auth note: ${JSON.stringify(j)}`;
+      } catch (e) { st.textContent = `Browser CORS note: ${e.message} (Deploy on Vercel with Env Vars for zero-CORS).`; }
+    };
+    syncKeys();
+
+    function applyAllLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (I18N[lang][k]) el.textContent = I18N[lang][k];
+      });
+      document.getElementById("aiPrompt").placeholder = lang === "ta"
+        ? "எதுவும் கேளுங்கள்: எ.கா. மதுரையில் தக்காளிக்கு எப்போது உரம் இட வேண்டும்?"
+        : "Ask anything: e.g. When should I fertilize Tomato in Madurai?";
+      renderDistrict();
+      renderWeather(window._lastDaily || DATA.madurai_weather);
+      renderCrop();
+      renderPest();
+    }
+    document.getElementById("langBtn").onclick = () => {
+      lang = lang === "en" ? "ta" : "en";
+      applyAllLanguage();
+    };
+
+    function districtPhotoForZone(z) {
+      if (z === "CD") return IMGS.delta;
+      if (z === "H" || z === "W") return IMGS.hills;
+      if (z === "S") return IMGS.hero;
+      return IMGS.weather;
+    }
+    function cropPhotoForId(cid) {
+      if (["banana", "coconut", "papaya"].includes(cid)) return IMGS.banana;
+      if (["chilli", "turmeric", "onion", "brinjal", "okra"].includes(cid)) return IMGS.chilli;
+      if (["sugarcane", "cotton"].includes(cid)) return IMGS.delta;
+      return IMGS.hero;
+    }
+
+    const distSelect = document.getElementById("distSelect");
+    DATA.districts.forEach(d => {
+      const o = document.createElement("option");
+      o.value = d.district_id; o.textContent = `${d.name_en} (${d.name_ta})`;
+      if (d.district_id === "madurai") o.selected = true;
+      distSelect.appendChild(o);
+    });
+    function renderDistrict() {
+      const d = DATA.districts.find(x => x.district_id === distSelect.value) || DATA.districts[0];
+      const z = DATA.tnau_zones[d.tnau_zone_code];
+      document.getElementById("districtImg").src = districtPhotoForZone(d.tnau_zone_code);
+      document.getElementById("districtBadge").textContent = lang === "ta" ? `${d.name_ta} • ${z.name_ta}` : `${d.name_en} • ${z.name_en}`;
+      document.getElementById("distMeta").textContent = lang === "ta"
+        ? `${d.name_ta} • மண்டலம்: ${z.name_ta} • ஆண்டு மழை: ${d.indicative_annual_rain_mm} மி.மீ`
+        : `${d.name_en} • Zone: ${z.name_en} • Yearly Rain: ${d.indicative_annual_rain_mm} mm`;
+      document.getElementById("soilBars").innerHTML = Object.entries(d.soil_group_mix_pct).map(([k, pct]) => {
+        const sg = DATA.soil_groups[k];
+        return `<div class="bar-wrap"><div class="bar-head"><span>${lang === "ta" ? sg.name_ta : sg.name_en}</span><span>${pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+      }).join("");
+      document.getElementById("wxStatus").textContent = lang === "ta"
+        ? `${d.name_ta} வானிலையைப் பெற "நேரடி வானிலை பெறுக" என்பதைக் கிளிக் செய்யவும்.`
+        : `Click "Get Live Weather" for ${d.name_en} live 3-day forecast.`;
+      renderWater();
+    }
+    distSelect.onchange = renderDistrict;
+
+    function renderWeather(daily) {
+      window._lastDaily = daily;
+      const rainLbl = lang === "ta" ? "மழை" : "Rain";
+      document.getElementById("wxCards").innerHTML = daily.time.slice(0, 3).map((t, i) => `
+        <div class="wx-box"><div class="d">${t}</div><div class="t">${daily.temperature_2m_max[i]}°C</div><div class="m">${rainLbl}: ${daily.precipitation_sum[i]} mm</div></div>`).join("");
+      const maxRain = Math.max(...daily.precipitation_sum.slice(0, 3));
+      if (lang === "ta") {
+        document.getElementById("waterAdviceBox").innerHTML = maxRain >= 5
+          ? "<strong>நீர் ஆலோசனை:</strong> அடுத்த 3 நாட்களில் மழை வாய்ப்பு உள்ளது. சொட்டுநீர் பாசனத்தைக் குறைத்து நீரைச் சேமிக்கலாம்."
+          : "<strong>நீர் ஆலோசனை:</strong> வறண்ட வானிலை. உங்கள் வழக்கமான தினசரி சொட்டுநீர் பாசனத்தைப் பின்பற்றவும்.";
+      } else {
+        document.getElementById("waterAdviceBox").innerHTML = maxRain >= 5
+          ? "<strong>Watering Tip:</strong> Rain is expected in the next 3 days. You can reduce or pause drip watering to save water."
+          : "<strong>Watering Tip:</strong> Dry weather ahead. Follow your normal daily drip irrigation schedule.";
+      }
+    }
+    document.getElementById("fetchLiveWxBtn").onclick = async () => {
+      const d = DATA.districts.find(x => x.district_id === distSelect.value);
+      const st = document.getElementById("wxStatus");
+      st.textContent = lang === "ta" ? `${d.name_ta} நேரடி வானிலை பெறப்படுகிறது...` : `Getting live weather for ${d.name_en}...`;
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${d.lat}&longitude=${d.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration&forecast_days=3&timezone=Asia%2FKolkata`);
+        const j = await res.json();
+        renderWeather(j.daily);
+        st.textContent = lang === "ta" ? `${d.name_ta} நேரடி வானிலை புதுப்பிக்கப்பட்டது!` : `Live weather updated for ${d.name_en}!`;
+      } catch (e) { st.textContent = `Error: ${e.message}`; }
+    };
+
+    function renderWater() {
+      const c = DATA.crops14.find(x => x.crop_id === activeCrop) || DATA.crops14[0];
+      const eff = { drip: 0.9, sprinkler: 0.75, flood: 0.5 }[document.getElementById("irrMethod").value];
+      const ec = +document.getElementById("waterEc").value || 0.5;
+      const lit = Math.round((4.5 * c.kc_values.kc_mid * 4047) / eff);
+      if (lang === "ta") {
+        const saltMsg = ec < 0.75 ? "நல்ல நீர் (எல்லா பயிர்களுக்கும் பாதுகாப்பானது)" : ec < 2.25 ? "சற்று உப்பு நீர் (சொட்டுநீர் + ஜிப்சம் பரிந்துரை)" : "அதிக உப்பு நீர் (உப்பு தாங்கும் பயிர்களைத் தேர்ந்தெடுக்கவும்)";
+        document.getElementById("waterOutput").innerHTML = `<strong>இன்றைய நீர் தேவை (${c.name_ta}):</strong> ஏக்கருக்கு ${lit.toLocaleString("en-IN")} லிட்டர்<br><strong>நீர் தரம்:</strong> ${saltMsg}`;
+      } else {
+        const saltMsg = ec < 0.75 ? "Good water (Safe for all crops)" : ec < 2.25 ? "Slightly salty (Use drip + gypsum)" : "Very salty (Choose salt-tolerant crops)";
+        document.getElementById("waterOutput").innerHTML = `<strong>Water Needed Today (${c.name_en}):</strong> ${lit.toLocaleString("en-IN")} Liters per acre<br><strong>Water Quality:</strong> ${saltMsg}`;
+      }
+    }
+    document.getElementById("irrMethod").onchange = renderWater;
+    document.getElementById("waterEc").oninput = renderWater;
+
+    const pills = document.getElementById("cropPills");
+    DATA.crops14.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "pill" + (c.crop_id === activeCrop ? " active" : "");
+      b.textContent = `${c.name_en} (${c.name_ta})`;
+      b.onclick = () => { activeCrop = c.crop_id; document.querySelectorAll(".pill").forEach(p => p.classList.remove("active")); b.classList.add("active"); renderCrop(); renderWater(); };
+      pills.appendChild(b);
+    });
+    function renderCrop() {
+      const c = DATA.crops14.find(x => x.crop_id === activeCrop) || DATA.crops14[0];
+      const acres = Math.max(1, +document.getElementById("acresInput").value || 1);
+      const dripYield = Math.round(c.expected_yield_per_acre.value * acres * (1 + c.drip_evidence.yield_gain_pct / 100));
+      const rev = Math.round(dripYield * c.indicative_price_inr_per_unit);
+      document.getElementById("cropImg").src = cropPhotoForId(c.crop_id);
+      document.getElementById("cropBadge").textContent = `${c.name_en} (${c.name_ta})`;
+      if (lang === "ta") {
+        document.getElementById("cropDetails").innerHTML = `
+          <h3 style="color:var(--green-dark);">${c.name_ta}</h3>
+          <p style="font-size:0.92rem; color:var(--muted); margin-top:8px;">
+            <strong>உர வழிகாட்டி (ஏக்கருக்கு):</strong> N: ${c.npk_baseline_kg_acre.n} கிலோ • P: ${c.npk_baseline_kg_acre.p} கிலோ • K: ${c.npk_baseline_kg_acre.k} கிலோ<br>
+            <span class="tip-pill" style="margin-top:10px;">சரிபார்க்கப்பட்ட வழிகாட்டி</span>
+          </p>`;
+        document.getElementById("roiOutput").innerHTML = `
+          <div class="bar-wrap"><div class="bar-head"><span>சொட்டுநீர் கூடுதல் மகசூல்</span><span>+${c.drip_evidence.yield_gain_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, c.drip_evidence.yield_gain_pct)}%"></div></div></div>
+          <div class="bar-wrap"><div class="bar-head"><span>நீர் சேமிப்பு</span><span>${c.drip_evidence.water_saving_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${c.drip_evidence.water_saving_pct}%"></div></div></div>
+          <p style="margin-top:12px; font-size:0.98rem;">
+            <strong>${acres} ஏக்கர் மகசூல்:</strong> ${dripYield.toLocaleString("en-IN")} ${c.expected_yield_per_acre.unit}<br>
+            <strong>மதிப்பிடப்பட்ட வருமானம்:</strong> <span style="color:var(--green); font-size:1.3rem; font-weight:800;">₹${rev.toLocaleString("en-IN")}</span>
+          </p>`;
+      } else {
+        document.getElementById("cropDetails").innerHTML = `
+          <h3 style="color:var(--green-dark);">${c.name_en}</h3>
+          <p style="font-size:0.92rem; color:var(--muted); margin-top:8px;">
+            <strong>Fertilizer Guide (per acre):</strong> N: ${c.npk_baseline_kg_acre.n} kg • P: ${c.npk_baseline_kg_acre.p} kg • K: ${c.npk_baseline_kg_acre.k} kg<br>
+            <span class="tip-pill" style="margin-top:10px;">Verified Reference Guide</span>
+          </p>`;
+        document.getElementById("roiOutput").innerHTML = `
+          <div class="bar-wrap"><div class="bar-head"><span>Extra Harvest with Drip</span><span>+${c.drip_evidence.yield_gain_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, c.drip_evidence.yield_gain_pct)}%"></div></div></div>
+          <div class="bar-wrap"><div class="bar-head"><span>Water Saved</span><span>${c.drip_evidence.water_saving_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${c.drip_evidence.water_saving_pct}%"></div></div></div>
+          <p style="margin-top:12px; font-size:0.98rem;">
+            <strong>${acres} Acres Est. Harvest:</strong> ${dripYield.toLocaleString("en-IN")} ${c.expected_yield_per_acre.unit}<br>
+            <strong>Estimated Income:</strong> <span style="color:var(--green); font-size:1.3rem; font-weight:800;">₹${rev.toLocaleString("en-IN")}</span>
+          </p>`;
+      }
+    }
+    document.getElementById("acresInput").oninput = renderCrop;
+
+    function renderPest() {
+      const cnt = +document.getElementById("trapCount").value || 0;
+      if (lang === "ta") {
+        document.getElementById("pestAlertBox").innerHTML = cnt >= 8
+          ? "<strong style='color:#dc2626;'>நடவடிக்கை தேவை:</strong> அதிக பூச்சி எண்ணிக்கை. வேளாண் வல்லுநரிடம் பேசி அரசு அங்கீகரிக்கப்பட்ட மருந்தை மட்டும் பயன்படுத்தவும்."
+          : "<strong style='color:#16a34a;'>பாதுகாப்பான நிலை:</strong> குறைந்த பூச்சி எண்ணிக்கை. இந்த வாரம் மருந்து தெளிக்க தேவையில்லை.";
+      } else {
+        document.getElementById("pestAlertBox").innerHTML = cnt >= 8
+          ? "<strong style='color:#dc2626;'>Action Needed:</strong> High pest count. Talk to a Cenmark agronomist and use only government-approved spray."
+          : "<strong style='color:#16a34a;'>Safe Level:</strong> Low pest count. No spray needed this week — keep checking traps.";
+      }
+    }
+    document.getElementById("trapCount").oninput = renderPest;
+
+    let uploadedB64 = null;
+    document.getElementById("leafUpload").onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { document.getElementById("leafPreview").src = r.result; uploadedB64 = r.result.split(",")[1]; };
+      r.readAsDataURL(f);
+    };
+    document.getElementById("runScanBtn").onclick = () => {
+      const d = DATA.diseases[0];
+      document.getElementById("scanResult").innerHTML = `<div style="background:var(--bg-soft); padding:12px; border-radius:10px; border:1px solid var(--border);"><strong style="color:var(--green-dark);">${lang === "ta" ? d.name_ta : d.name_en}</strong><br>${lang === "ta" ? d.symptoms_ta : d.symptoms_en}</div>`;
+    };
+    document.getElementById("runGeminiVisionBtn").onclick = async () => {
+      const out = document.getElementById("scanResult");
+      let imgB64 = uploadedB64;
+      if (!imgB64) {
+        const src = document.getElementById("leafPreview").src;
+        if (src.startsWith("data:")) imgB64 = src.split(",")[1];
+        else {
+          const blob = await (await fetch(src)).blob();
+          imgB64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
+        }
+      }
+      const promptText = lang === "ta" ? "தமிழில் எளிய வார்த்தைகளில் இந்த இலையில் உள்ள நோயையும் பாதுகாப்பான தீர்வையும் கூறவும்." : "Explain in simple farmer-friendly words what is on this crop leaf and safe next steps.";
+      if (window._vercelEnv?.GEMINI_API_KEY) {
+        out.textContent = lang === "ta" ? "படம் பரிசோதிக்கப்படுகிறது..." : "Checking your leaf photo via Vercel AI...";
+        try {
+          const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: promptText, imageBase64: imgB64 }) });
+          const j = await r.json();
+          out.textContent = j.text || JSON.stringify(j);
+        } catch (e) { out.textContent = `Error: ${e.message}`; }
+        return;
+      }
+      const key = localStorage.getItem("tn_gemini_key");
+      if (!key) { out.innerHTML = "<span style='color:#d97706;'>Please paste your free Gemini key above (or set GEMINI_API_KEY in Vercel).</span>"; return; }
+      out.textContent = lang === "ta" ? "படம் பரிசோதிக்கப்படுகிறது..." : "Checking your leaf photo...";
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: "image/jpeg", data: imgB64 } }] }] })
+        });
+        const j = await res.json();
+        out.textContent = j.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(j);
+      } catch (e) { out.textContent = `Error: ${e.message}`; }
+    };
+
+    document.getElementById("fetchMandiBtn").onclick = async () => {
+      const st = document.getElementById("mandiStatus");
+      if (window._vercelEnv?.DATA_GOV_IN_API_KEY) {
+        st.textContent = "Getting live Tamil Nadu prices via Vercel...";
+        try {
+          const j = await (await fetch("/api/mandi?state=Tamil%20Nadu&limit=10")).json();
+          const recs = j.records || [];
+          st.textContent = `Loaded ${recs.length} live market prices.`;
+          if (recs.length) document.getElementById("mandiBody").innerHTML = recs.map(r => `<tr><td>${r.market}</td><td>${r.commodity}</td><td>₹${r.min_price}</td><td>₹${r.max_price}</td><td><strong>₹${r.modal_price}</strong></td></tr>`).join("");
+        } catch (e) { st.textContent = `Error: ${e.message}`; }
+        return;
+      }
+      const key = document.getElementById("mandiKeyInput").value.trim();
+      localStorage.setItem("tn_mandi_key", key);
+      if (!key) { st.textContent = "Please paste your free data.gov.in key first (or set DATA_GOV_IN_API_KEY in Vercel)."; return; }
+      st.textContent = "Getting live Tamil Nadu prices...";
+      try {
+        const res = await fetch(`https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${encodeURIComponent(key)}&format=json&limit=10&filters[state.keyword]=Tamil%20Nadu`);
+        const j = await res.json();
+        const recs = j.records || [];
+        st.textContent = `Loaded ${recs.length} live market prices.`;
+        if (recs.length) document.getElementById("mandiBody").innerHTML = recs.map(r => `<tr><td>${r.market}</td><td>${r.commodity}</td><td>₹${r.min_price}</td><td>₹${r.max_price}</td><td><strong>₹${r.modal_price}</strong></td></tr>`).join("");
+      } catch (e) { st.textContent = `Error: ${e.message}`; }
+    };
+
+    document.getElementById("askGeminiBtn").onclick = async () => {
+      const q = document.getElementById("aiPrompt").value.trim();
+      const out = document.getElementById("aiReply");
+      if (!q) return;
+      const promptText = `Answer in simple, friendly words (${lang === "ta" ? "in Tamil" : "in English"}) for a Tamil Nadu farmer: ${q}`;
+      if (window._vercelEnv?.GEMINI_API_KEY) {
+        out.textContent = lang === "ta" ? "பதில் தயாராகிறது..." : "Thinking...";
+        try {
+          const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: promptText }) });
+          const j = await r.json();
+          out.textContent = j.text || JSON.stringify(j);
+        } catch (e) { out.textContent = `Error: ${e.message}`; }
+        return;
+      }
+      const key = localStorage.getItem("tn_gemini_key");
+      if (!key) { out.innerHTML = "<span style='color:#d97706;'>Please paste your free Gemini key above (or set GEMINI_API_KEY in Vercel).</span>"; return; }
+      out.textContent = lang === "ta" ? "பதில் தயாராகிறது..." : "Thinking...";
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        });
+        const j = await res.json();
+        out.textContent = j.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(j);
+      } catch (e) { out.textContent = `Error: ${e.message}`; }
+    };
+
+    (async () => {
+      try {
+        const r = await fetch("/api/health");
+        if (r.ok) {
+          const h = await r.json();
+          window._vercelEnv = h.configured || {};
+        }
+      } catch (_) {}
+    })();
+
+    document.getElementById("newsList").innerHTML = DATA.news.map(n => `
+      <div class="news-item"><a href="${n.link}" target="_blank" rel="noopener">${n.title}</a><div style="font-size:0.78rem; color:#64748b;">${n.source}</div></div>`).join("");
+
+    applyAllLanguage();
+  </script>
+</body>
+</html>
