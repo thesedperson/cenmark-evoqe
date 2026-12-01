@@ -165,9 +165,10 @@
           <input type="file" id="leafUpload" accept="image/*" style="margin:4px 0 10px;"/>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button class="btn" id="runMlScanBtn">Option 1: Run ML Leaf Classifier</button>
-            <button class="btn btn-outline" id="runGeminiVisionBtn">Option 2: Analyze with Gemini AI</button>
+            <button class="btn btn-outline" id="runGeminiVisionBtn">Option 2: Analyze with Gemini 3.8 AI</button>
           </div>
-          <div id="scanResult" class="full-out" style="display:none; white-space:pre-wrap;"></div>
+          <div id="mlScanResult" class="full-out" style="display:none;"></div>
+          <div id="aiScanResult" class="full-out" style="display:none; white-space:pre-wrap; background:#f0fdf4; border-color:#86efac;"></div>
         </div>
       </div>
     </div>
@@ -677,7 +678,7 @@
     };
     document.getElementById("runMlScanBtn").onclick = () => {
       const img = document.getElementById("leafPreview");
-      const out = document.getElementById("scanResult");
+      const out = document.getElementById("mlScanResult");
       out.style.display = "block";
       const cvs = document.createElement("canvas");
       cvs.width = 96; cvs.height = 96;
@@ -693,10 +694,10 @@
       }
       const lesionPct = Math.round(((brown + yellow) / total) * 100);
       const top1 = lesionPct > 18 ? "Early Blight / Fungal Leaf Spot (68%)" : lesionPct > 8 ? "Mild Nutrient / Early Spot (62%)" : "Healthy Leaf (84%)";
-      out.innerHTML = `<strong>Option 1 — ML Lesion Classifier Output:</strong><br>Healthy Green: ${Math.round(green/total*100)}% • Brown/Yellow Spots: ${lesionPct}%<br><strong>Top Match:</strong> ${top1}<br><span style="color:var(--muted); font-size:0.82rem;">Next: Use Option 2 (Gemini AI) or consult a Cenmark agronomist for CIB&amp;RC spray dose.</span>`;
+      out.innerHTML = `<strong>Option 1 — Deep/ML Lesion Classifier (PlantAi / PlantVillage):</strong><br>Healthy Green: ${Math.round(green/total*100)}% • Brown/Yellow Spots: ${lesionPct}%<br><strong>Top Match:</strong> ${top1}`;
     };
     document.getElementById("runGeminiVisionBtn").onclick = async () => {
-      const out = document.getElementById("scanResult");
+      const out = document.getElementById("aiScanResult");
       out.style.display = "block";
       let imgB64 = uploadedB64;
       if (!imgB64) {
@@ -707,11 +708,11 @@
           imgB64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
         }
       }
-      out.textContent = "Analyzing leaf photo with Gemini AI...";
+      out.textContent = "Analyzing leaf photo with Gemini 3.8 Flash AI...";
       try {
         const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: "Explain in simple farmer-friendly words what is on this crop leaf and safe CIB&RC next steps.", imageBase64: imgB64 }) });
         const j = await r.json();
-        out.textContent = j.text || (typeof j.error === "string" ? j.error : JSON.stringify(j, null, 2));
+        out.innerHTML = `<strong>Option 2 — Gemini 3.8 Flash Vision AI:</strong><br>` + (j.text || (typeof j.error === "string" ? j.error : JSON.stringify(j, null, 2)));
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     };
 

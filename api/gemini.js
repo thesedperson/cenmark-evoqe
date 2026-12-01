@@ -3,7 +3,9 @@ export default async function handler(req, res) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(400).json({ error: "GEMINI_API_KEY is not set in Vercel Environment Variables." });
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  let model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  if (model === "gemini-2.5-flash") model = "gemini-3.8-flash";
+
   try {
     const { prompt, imageBase64, mimeType } = req.body || {};
     const parts = [{ text: prompt || "Explain in simple farmer-friendly words." }];
@@ -17,7 +19,7 @@ export default async function handler(req, res) {
     });
     const data = await r.json();
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (text) return res.status(200).json({ text });
+    if (text) return res.status(200).json({ text, model });
     const errMsg = data.error?.message || JSON.stringify(data);
     return res.status(r.status || 400).json({ error: errMsg });
   } catch (err) {
