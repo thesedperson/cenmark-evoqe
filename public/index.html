@@ -147,16 +147,9 @@
   @media (max-width: 767px) and (orientation: portrait) {
     .landscape-gate:not(.dismissed) { display: flex; }
   }
-  @media (max-width: 860px) {
-    .hero-grid, .grid-2, .grid-3, .slide-intro-grid, .doc-split, .wx-row { grid-template-columns: 1fr; }
-    .nav-links { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
-    .nav-links a, .nav-links .btn { white-space: nowrap; min-height: 40px; }
-    .btn, input, select { min-height: 42px; }
-    .ppt-stage { padding: 14px; }
-  }
   /* True Full-Screen PPT Presentation Mode */
-  body.ppt-mode { padding-bottom: 68px; }
-  .hero, section.ppt-section { display: none; min-height: calc(100vh - 122px); padding: 22px 20px 28px; }
+  body.ppt-mode { padding-bottom: 72px; }
+  .hero, section.ppt-section { display: none; min-height: calc(100vh - 72px); padding: 22px 20px 28px; }
   .hero.deck-active, section.ppt-section.deck-active { display: block; animation: slideEnter 0.34s cubic-bezier(.22,.61,.36,1) both; }
   #langGateSlide.deck-active { display: flex !important; }
   .ppt-bar {
@@ -165,9 +158,9 @@
     border-top: 2px solid #d97706; padding: 10px 20px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .ppt-bar-left { font-size: 0.82rem; font-weight: 700; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+  .ppt-bar-left { font-size: 0.82rem; font-weight: 700; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
   .ppt-bar-center { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 440px; justify-content: center; }
-  .ppt-bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; min-width: 80px; }
+  .ppt-bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; min-width: 70px; }
   .ppt-bar-fill { height: 100%; background: linear-gradient(90deg, #4ade80, #fbbf24); width: 2.6%; transition: width 0.3s ease; }
   .ppt-nav-btn {
     background: #ffffff; color: var(--green-dark); border: none; border-radius: 999px;
@@ -176,8 +169,51 @@
   .ppt-nav-btn:hover { background: #dcfce7; }
   .ppt-nav-btn.gold { background: #d97706; color: #fff; }
   .ppt-nav-btn.gold:hover { background: #b45309; }
-  .nav-links a.active-nav { color: var(--green-dark); background: var(--green-light); padding: 4px 10px; border-radius: 999px; }
-  @media (max-width: 720px) { .ppt-bar-left { display: none; } }
+
+  /* Tablet Portrait & Landscape (768px - 1024px) */
+  @media (max-width: 1024px) {
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .hero, section.ppt-section { padding: 18px 16px 24px; }
+    .ppt-topbar { padding: 12px 16px; }
+    .ppt-stage { padding: 16px; }
+    #satMap { height: 290px; }
+  }
+  /* Narrow Tablet & Mobile Portrait (<= 767px) */
+  @media (max-width: 767px) {
+    .hero-grid, .grid-2, .grid-3, .slide-intro-grid, .doc-split, .wx-row { grid-template-columns: 1fr; }
+    .btn, input, select { min-height: 42px; }
+    .photo-frame img { height: 195px; }
+    .photo-frame.sm img { height: 160px; }
+    .ppt-topbar { padding: 12px 14px; gap: 8px; }
+    .slide-tabs { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .slide-tab { text-align: center; padding: 7px 8px; font-size: 0.74rem; }
+    .ppt-stage { padding: 13px; }
+    #satMap { height: 250px; }
+    .ppt-bar { padding: 8px 10px; gap: 6px; }
+    .ppt-bar-left { display: none; }
+    .ppt-bar-track { display: none; }
+    .ppt-nav-btn { padding: 7px 10px; font-size: 0.74rem; }
+  }
+  /* Mobile Landscape (short viewport height <= 540px) */
+  @media (max-height: 540px) and (orientation: landscape) {
+    body.ppt-mode { padding-bottom: 58px; }
+    .hero, section.ppt-section { min-height: calc(100vh - 58px); padding: 10px 14px 16px; }
+    .hero-grid, .slide-intro-grid, .grid-2 { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .hero h1 { font-size: 1.45rem; margin-bottom: 6px; }
+    .hero p { font-size: 0.84rem; margin-bottom: 10px; }
+    .photo-frame img { height: 155px; }
+    .photo-frame.sm img { height: 125px; }
+    .ppt-topbar { padding: 8px 14px; gap: 8px; }
+    .sec-title { font-size: 1.12rem; }
+    .sec-sub { font-size: 0.78rem; }
+    .slide-tabs { grid-template-columns: repeat(4, auto); display: flex; flex-wrap: nowrap; }
+    .slide-tab { padding: 5px 9px; font-size: 0.72rem; }
+    .ppt-stage { padding: 12px 14px; }
+    #satMap { height: 210px; }
+    .ppt-bar { padding: 6px 12px; }
+    .ppt-bar-left { display: block; max-width: 170px; font-size: 0.74rem; }
+    .ppt-bar-track { display: block; }
+  }
   footer { display: none; }
   footer a { color: #fde68a; font-weight: 700; }
 </style>
