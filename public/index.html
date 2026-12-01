@@ -2195,13 +2195,7 @@
       { name: "Yellow Leaf Curl Virus (TYLCV)", f: [0.273, 0.002, 0.233, 0.011, 0.029], tip: "Control whitefly vector with Neem Oil 1500ppm or Imidacloprid." },
       { name: "Healthy Leaf (No Major Disease)", f: [0.425, 0.000, 0.003, 0.000, 0.024], tip: "Leaf looks healthy. Continue regular drip & NPK schedule." }
     ];
-    document.getElementById("runMlScanBtn").onclick = () => {
-      const out = document.getElementById("mlScanResult");
-      out.style.display = "block";
-      if (!hasLeafImage) {
-        out.textContent = "Please upload, drop, or select a sample leaf/crop image first.";
-        return;
-      }
+    function classifyLeafMl() {
       const cvs = document.createElement("canvas");
       cvs.width = 128; cvs.height = 128;
       const ctx = cvs.getContext("2d");
@@ -2212,7 +2206,6 @@
         const rn = px[i]/255, gn = px[i+1]/255, bn = px[i+2]/255;
         const mx = Math.max(rn, gn, bn), mn = Math.min(rn, gn, bn);
         const sat = mx === 0 ? 0 : (mx - mn) / mx;
-        // Mask out neutral background & bright red ripe fruit
         if ((sat < 0.12 && (mx > 0.72 || mx < 0.18)) || (rn > 0.65 && gn < 0.28 && bn < 0.25)) continue;
         leafPx++;
         const exg = 2*gn - rn - bn;
@@ -2235,7 +2228,16 @@
       const sumS = scores.reduce((a, b) => a + b.score, 0) || 1;
       scores.forEach(s => s.prob = Math.round((s.score / sumS) * 100));
       scores.sort((a, b) => b.prob - a.prob);
-      const top = scores[0];
+      return { vec, scores, top: scores[0] };
+    }
+    document.getElementById("runMlScanBtn").onclick = () => {
+      const out = document.getElementById("mlScanResult");
+      out.style.display = "block";
+      if (!hasLeafImage) {
+        out.textContent = "Please upload, drop, or select a sample leaf/crop image first.";
+        return;
+      }
+      const { vec, scores, top } = classifyLeafMl();
       const top3 = scores.slice(0, 3).map((s, idx) => `${idx+1}. ${s.name} (${s.prob}%)`).join("<br>");
       out.innerHTML = `<strong>Option 1 — PlantVillage Multi-Feature ML Classifier:</strong><br>ExG Green: ${Math.round(vec[0]*100)}% • Necrotic: ${Math.round(vec[2]*100)}% • Rust/Blight: ${Math.round(vec[3]*100)}%<br><strong>Top-3 Predictions:</strong><br>${top3}<br><strong>Action:</strong> ${top.tip}`;
     };
@@ -2255,12 +2257,15 @@
           imgB64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.readAsDataURL(blob); });
         }
       }
+      const ml = classifyLeafMl();
+      const top2Str = ml.scores.slice(0, 2).map(s => `${s.name} (${s.prob}%)`).join(", ");
+      const visionPrompt = `Examine this crop leaf photo carefully. Our PlantVillage ML classifier detected: ${top2Str} (recommended: ${ml.top.tip}). Confirm the exact disease shown on the leaf (e.g. Bacterial Spot vs Early/Late Blight vs Yellow Leaf Curl vs Healthy), explain symptoms in simple farmer-friendly words (${lang === "ta" ? "in Tamil" : "in English"}), and give safe CIB&RC treatment matching the diagnosis.`;
       out.textContent = "Analyzing leaf photo with Gemini 2.5 Flash AI...";
       try {
-        const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: "Explain in simple farmer-friendly words what is on this crop leaf and safe CIB&RC next steps.", imageBase64: imgB64 }) });
+        const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: visionPrompt, imageBase64: imgB64 }) });
         const j = await r.json();
         const msg = j.text ? formatMd(j.text) : (typeof j.error === "string" ? j.error : JSON.stringify(j));
-        out.innerHTML = `<strong>Option 2 — Gemini AI Vision:</strong><div style="margin-top:6px;">${msg}</div>`;
+        out.innerHTML = `<strong>Option 2 — Gemini AI Vision (Aligned with ML):</strong><div style="margin-top:6px;">${msg}</div>`;
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     };
 
