@@ -1,57 +1,121 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
 <title>Cenmark Farming OS — Smart Agriculture Platform (cenmark.in)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
-    --bg: #ffffff; --bg-soft: #f3faf5; --card: #ffffff;
-    --border: #d1fae5; --border-strong: #86efac;
-    --green: #16a34a; --green-dark: #14532d; --green-light: #dcfce7;
-    --text: #1e293b; --muted: #475569;
+    --bg: #faf8f3; --bg-soft: #f2ede2; --card: #ffffff;
+    --border: #d8e5d8; --border-strong: #86efac;
+    --green: #16a34a; --green-dark: #12372a; --green-light: #dcfce7;
+    --gold: #d97706; --gold-soft: #fef3c7;
+    --terra: #9a3412; --terra-soft: #ffedd5;
+    --text: #1c2822; --muted: #4b5e54;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; overflow-x: hidden; }
+  body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; overflow-x: hidden; }
+  h1, h2, h3, .slide-h3 { font-family: 'Fraunces', Georgia, serif; letter-spacing: -0.015em; }
   .nav {
-    position: sticky; top: 0; z-index: 1000; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 1000; background: rgba(250, 248, 243, 0.94); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
   }
-  .nav-brand { font-weight: 800; font-size: 1.05rem; color: var(--green-dark); display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .nav-brand { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 1.08rem; color: var(--green-dark); display: flex; align-items: center; gap: 8px; text-decoration: none; }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-light); }
-  .nav-links { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
-  .nav-links a:hover { color: var(--green); }
+  .nav-links { display: flex; gap: 11px; align-items: center; flex-wrap: wrap; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.82rem; font-weight: 600; transition: color 0.18s; }
+  .nav-links a:hover { color: var(--green-dark); }
   .btn {
-    background: var(--green); color: #fff; border: none; padding: 9px 16px; border-radius: 999px;
-    font-weight: 600; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--green-dark); color: #fff; border: none; padding: 9px 16px; border-radius: 999px;
+    font-weight: 600; cursor: pointer; font-size: 0.84rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
   }
-  .btn:hover { background: #15803d; }
+  .btn:hover { background: #1a4d3b; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(18,55,42,0.16); }
+  .btn:active { transform: translateY(1px); }
   .btn-outline { background: #fff; color: var(--green-dark); border: 1.5px solid var(--border-strong); }
   .btn-outline:hover { background: var(--green-light); }
-  .container { max-width: 1160px; margin: 0 auto; width: 100%; }
-  .hero { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); padding: 34px 20px 26px; border-bottom: 1px solid var(--border); }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: center; }
-  .pill-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--green-light); color: var(--green-dark); font-size: 0.78rem; font-weight: 700; margin-bottom: 10px; }
-  .hero h1 { font-size: clamp(1.85rem, 3.6vw, 2.7rem); line-height: 1.15; color: var(--green-dark); margin-bottom: 10px; }
-  .hero p { color: var(--muted); font-size: 0.98rem; margin-bottom: 18px; }
+  .container { max-width: 1180px; margin: 0 auto; width: 100%; }
+  .hero { background: radial-gradient(circle at top right, #e5f5ea 0%, var(--bg) 58%); padding: 34px 20px 28px; border-bottom: 1px solid var(--border); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 26px; align-items: center; }
+  .pill-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--gold-soft); color: #92400e; font-size: 0.76rem; font-weight: 700; margin-bottom: 10px; border: 1px solid #fcd34d; }
+  .hero h1 { font-size: clamp(1.9rem, 3.6vw, 2.75rem); line-height: 1.12; color: var(--green-dark); margin-bottom: 12px; }
+  .hero p { color: var(--muted); font-size: 0.96rem; margin-bottom: 18px; }
   .photo-frame { width: 100%; border-radius: 16px; overflow: hidden; border: 1.5px solid var(--border-strong); position: relative; background: #ecfdf5; }
-  .photo-frame img { width: 100%; height: 250px; object-fit: cover; display: block; }
+  .photo-frame img { width: 100%; height: 260px; object-fit: cover; display: block; transition: transform 0.45s cubic-bezier(.22,.61,.36,1); }
+  .photo-frame:hover img { transform: scale(1.03); }
   .photo-frame.sm img { height: 185px; }
-  .photo-badge { position: absolute; bottom: 10px; left: 10px; background: rgba(255,255,255,0.94); color: var(--green-dark); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); }
-  section { padding: 34px 20px; }
-  section.alt { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .sec-title { font-size: 1.45rem; font-weight: 800; color: var(--green-dark); margin-bottom: 4px; }
-  .sec-sub { color: var(--muted); margin-bottom: 16px; max-width: 780px; font-size: 0.92rem; }
-  .grid-2 { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 20px; align-items: start; }
-  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(20, 83, 45, 0.04); }
-  .model-tag { display: inline-block; background: #ecfdf5; color: var(--green-dark); border: 1px solid var(--border-strong); padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; margin-bottom: 8px; }
-  .code-pill { display: block; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-family: monospace; font-size: 0.76rem; color: #0f172a; margin-top: 10px; overflow-x: auto; }
-  .model-list { margin: 8px 0 0 18px; font-size: 0.87rem; color: var(--muted); line-height: 1.55; }
-  select, input[type="number"], input[type="text"], input[type="range"], textarea { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); font-size: 0.9rem; margin: 6px 0 12px; }
+  .photo-badge { position: absolute; bottom: 10px; left: 10px; background: rgba(250,248,243,0.95); color: var(--green-dark); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); }
+  section.ppt-section { padding: 36px 20px; }
+  section.ppt-section.alt { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .sec-title { font-size: 1.4rem; font-weight: 800; color: var(--green-dark); margin-bottom: 3px; }
+  .sec-sub { color: var(--muted); max-width: 760px; font-size: 0.88rem; }
+  .grid-2 { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 18px; align-items: start; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+  .doc-split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; align-items: stretch; }
+  .card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 18px;
+    box-shadow: 0 4px 18px rgba(18, 55, 42, 0.04); transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(18, 55, 42, 0.08); }
+  .model-tag { display: inline-block; background: #ecfdf5; color: var(--green-dark); border: 1px solid var(--border-strong); padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; margin-bottom: 8px; }
+  .model-tag.gold { background: var(--gold-soft); color: #92400e; border-color: #fcd34d; }
+  .model-tag.terra { background: var(--terra-soft); color: var(--terra); border-color: #fdba74; }
+  .code-pill { display: block; background: #f4f7f5; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #0f172a; margin-top: 10px; overflow-x: auto; }
+  .model-list, .ppt-list { margin: 8px 0 0 18px; font-size: 0.88rem; color: var(--muted); line-height: 1.58; }
+  .ppt-list li { margin-bottom: 5px; }
+  /* PPT Deck Chrome */
+  .ppt-deck { background: #ffffff; border: 1.5px solid var(--border); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(18, 55, 42, 0.06); }
+  .ppt-topbar {
+    padding: 16px 20px; background: linear-gradient(90deg, #faf8f3 0%, #f1f7f3 100%);
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .ppt-title-wrap { display: flex; align-items: flex-start; gap: 12px; }
+  .deck-num {
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.85rem;
+    background: var(--green-dark); color: #fde68a; padding: 5px 10px; border-radius: 10px; flex-shrink: 0; margin-top: 2px;
+  }
+  .ppt-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .slide-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .slide-tab {
+    padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+    color: var(--muted); font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: all 0.18s;
+  }
+  .slide-tab.active, .slide-tab:hover { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+  .slide-arrows { display: flex; align-items: center; gap: 6px; }
+  .arrow-btn {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: #fff;
+    color: var(--green-dark); font-size: 1.1rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .arrow-btn:hover { background: var(--green-light); }
+  .slide-counter { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700; color: var(--green-dark); min-width: 36px; text-align: center; }
+  .ppt-progress { height: 4px; background: #e8efe8; width: 100%; }
+  .ppt-progress-bar { height: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width 0.35s cubic-bezier(.22,.61,.36,1); }
+  .ppt-stage { padding: 20px; background: #fff; }
+  .ppt-slide { display: none; }
+  .ppt-slide.active { display: block; animation: slideEnter 0.36s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes slideEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .slide-intro-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 22px; align-items: center; }
+  .slide-h3 { font-size: 1.35rem; color: var(--green-dark); margin-bottom: 8px; }
+  .problem-card { border-top: 4px solid var(--terra); background: #fffaf5; }
+  .solution-card { border-top: 4px solid var(--green); background: #f6fcf8; }
+  .flow-svg { width: 100%; max-width: 680px; height: auto; display: block; margin: 4px auto 12px; }
+  .flow-line { animation: dashFlow 1.4s linear infinite; }
+  @keyframes dashFlow { to { stroke-dashoffset: -22; } }
+  .src-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .src-chip {
+    display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px; background: #faf8f3;
+    border: 1px solid var(--border-strong); color: var(--green-dark); text-decoration: none; font-size: 0.76rem; font-weight: 700;
+  }
+  .src-chip:hover { background: var(--green-light); }
+  select, input[type="number"], input[type="text"], input[type="range"], textarea { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); font-size: 0.9rem; margin: 6px 0 12px; font-family: inherit; }
   .bar-wrap { margin: 8px 0; }
   .bar-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 3px; }
   .bar-track { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
@@ -62,9 +126,9 @@
   .wx-box .t { font-size: 1.2rem; font-weight: 800; color: var(--green-dark); margin: 3px 0; }
   .wx-box .m { font-size: 0.76rem; color: var(--muted); }
   .crop-pills, .sort-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
-  .pill { padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: #fff; color: var(--green-dark); cursor: pointer; font-size: 0.82rem; font-weight: 600; }
-  .pill.active, .pill:hover { background: var(--green); color: #fff; border-color: var(--green); }
-  #satMap { width: 100%; height: 350px; border-radius: 14px; border: 1.5px solid var(--border-strong); z-index: 1; }
+  .pill { padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: #fff; color: var(--green-dark); cursor: pointer; font-size: 0.82rem; font-weight: 600; transition: all 0.15s; }
+  .pill.active, .pill:hover { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+  #satMap { width: 100%; height: 340px; border-radius: 14px; border: 1.5px solid var(--border-strong); z-index: 1; }
   table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 10px; }
   th { background: var(--green-light); color: var(--green-dark); padding: 8px 10px; text-align: left; }
   td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; }
@@ -73,17 +137,36 @@
   .news-item a { color: var(--green-dark); text-decoration: none; font-weight: 700; font-size: 0.9rem; }
   .tip-pill { display: inline-block; background: var(--green-light); color: var(--green-dark); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
   .full-out { margin-top: 12px; background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px; font-size: 0.89rem; }
+  /* Mobile Landscape Recommendation Overlay */
+  .landscape-gate {
+    display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(18, 55, 42, 0.95); color: #fff;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; backdrop-filter: blur(8px);
+  }
+  .rotate-icon { font-size: 3rem; margin-bottom: 12px; animation: phoneTilt 1.8s ease-in-out infinite; }
+  @keyframes phoneTilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-90deg); } }
+  @media (max-width: 767px) and (orientation: portrait) {
+    .landscape-gate:not(.dismissed) { display: flex; }
+  }
   @media (max-width: 860px) {
-    .hero-grid, .grid-2, .wx-row { grid-template-columns: 1fr; }
+    .hero-grid, .grid-2, .grid-3, .slide-intro-grid, .doc-split, .wx-row { grid-template-columns: 1fr; }
     .nav-links { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
     .nav-links a, .nav-links .btn { white-space: nowrap; min-height: 40px; }
     .btn, input, select { min-height: 42px; }
+    .ppt-stage { padding: 14px; }
   }
   footer { text-align: center; padding: 24px 20px; background: var(--green-dark); color: #d1fae5; font-size: 0.84rem; }
-  footer a { color: #fff; font-weight: 700; }
+  footer a { color: #fde68a; font-weight: 700; }
 </style>
 </head>
 <body>
+  <div id="landscapeGate" class="landscape-gate" role="dialog" aria-modal="true">
+    <div class="rotate-icon">📱</div>
+    <h2 style="font-size:1.45rem; color:#fde68a; margin-bottom:8px;">Rotate to Landscape Mode</h2>
+    <p style="max-width:340px; font-size:0.92rem; color:#e2f5ea; margin-bottom:18px;">
+      Cenmark Farming OS is designed like a 4-slide interactive presentation with satellite maps and charts. Please rotate your phone horizontally for the best view.
+    </p>
+    <button type="button" id="dismissLandscapeBtn" class="btn" style="background:#d97706;">Continue in Portrait Anyway</button>
+  </div>
   <nav class="nav">
     <a href="https://cenmark.in/" target="_blank" rel="noopener" class="nav-brand"><span class="dot"></span> <span data-i18n="brand">Cenmark Farming OS</span></a>
     <div class="nav-links">
@@ -168,422 +251,1156 @@
     </div>
   </header>
 
-  <!-- 1. LIVE FARMING NEWS (TOP PRIORITY #1) -->
-  <section id="news">
+  <section id="news" class="ppt-section">
     <div class="container">
-      <h2 class="sec-title" data-i18n="s1_t">1. Live Farming News &amp; Advisories</h2>
-      <p class="sec-sub" data-i18n="s1_s">Top priority daily updates from Tamil Nadu Agricultural University (TNAU), ICAR, and Ministry of Agriculture.</p>
-      <div class="grid-2">
-        <div class="card">
-          <span class="model-tag" data-i18n="m_tag">API &amp; Code Used</span>
-          <h3 style="color:var(--green-dark);">Google News RSS + PIB India Feed</h3>
-          <ul class="model-list">
-            <li>Fetches live Tamil Nadu, TNAU &amp; ICAR press releases with zero API key.</li>
-          </ul>
-          <code class="code-pill">GET /api/news?mode=latest|popular|country|district</code>
-        </div>
-        <div class="card">
-          <span class="model-tag" data-i18n="p_tag">Filter &amp; Load Live News</span>
-          <div class="sort-pills" id="newsSortPills" style="margin-bottom:8px;">
-            <button class="pill active" data-mode="latest">Latest</button>
-            <button class="pill" data-mode="popular">Popular</button>
-            <button class="pill" data-mode="country">Country Based</button>
-            <button class="pill" data-mode="district">District Based</button>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
-            <select id="newsCountrySelect" style="flex:1; min-width:130px; margin:0; display:none;">
-              <option value="India|IN" selected>India (IN)</option>
-              <option value="United States|US">United States (US)</option>
-              <option value="United Kingdom|GB">United Kingdom (UK)</option>
-              <option value="Australia|AU">Australia (AU)</option>
-              <option value="Kenya|KE">Kenya (KE)</option>
-              <option value="Brazil|BR">Brazil (BR)</option>
-              <option value="Japan|JP">Japan (JP)</option>
-            </select>
-            <select id="newsDistSelect" style="flex:1; min-width:150px; margin:0; display:none;"></select>
-            <button class="btn" id="refreshNewsBtn" data-i18n="btn_news">Get Live News</button>
-          </div>
-          <div id="newsList" style="font-size:0.86rem; color:var(--muted);">Click <strong>Get Live News</strong> above to load live farming advisories.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. AI CROP DOCTOR -->
-  <section id="doctor" class="alt">
-    <div class="container">
-      <h2 class="sec-title" data-i18n="s8_t">2. Crop Doctor (Deep/ML Classifier + Gemini AI)</h2>
-      <p class="sec-sub" data-i18n="s8_s">Option 1 runs an in-browser Deep/ML lesion-and-chlorosis classifier (PlantAi / PlantVillage 33 classes). Option 2 uses Gemini Vision AI.</p>
-      <div class="grid-2">
-        <div class="card">
-          <span class="model-tag" data-i18n="m_tag">Models, API &amp; Code Used</span>
-          <h3 style="color:var(--green-dark);">Option 1: PlantAi / PlantVillage ML<br>Option 2: Gemini Vision AI</h3>
-          <ul class="model-list">
-            <li><strong>Option 1 (ML Image Analysis):</strong> Extracts green-health vs brown-lesion vs yellow-halo pixel ratios from your uploaded photo to rank Top-3 probable conditions.</li>
-            <li><strong>Option 2 (Gemini Vision AI):</strong> Sends photo to <code>POST /api/gemini</code> for detailed agronomy &amp; CIB&amp;RC advice.</li>
-          </ul>
-          <code class="code-pill">POST /api/gemini { prompt, imageBase64 }</code>
-        </div>
-        <div class="card">
-          <span class="model-tag" data-i18n="p_tag">Upload Leaf Photo &amp; Sample Picker</span>
-          <div style="display:grid; grid-template-columns:1.15fr 0.85fr; gap:12px; align-items:stretch;">
+      <div class="ppt-deck" data-deck="news">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">01</span>
             <div>
-              <div id="dropZone" style="border:2px dashed #86efac; border-radius:12px; background:#f8fafc; min-height:205px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; text-align:center; cursor:pointer; position:relative; overflow:hidden; transition:border-color 0.2s, background 0.2s;">
-                <div id="dropPlaceholder">
-                  <div style="font-size:1.7rem; margin-bottom:4px;">📷</div>
-                  <div style="font-weight:700; color:#14532d; font-size:0.9rem;">Drag &amp; Drop Leaf / Crop Photo</div>
-                  <div style="font-size:0.78rem; color:#64748b; margin:4px 0 8px;">or click to upload from device, or pick a sample →</div>
-                  <span class="pill" style="display:inline-block; pointer-events:none;">Choose Image</span>
-                </div>
-                <img id="leafPreview" alt="Selected Crop or Leaf" style="display:none; width:100%; height:195px; object-fit:cover; border-radius:8px;"/>
-                <button type="button" id="clearLeafBtn" style="display:none; position:absolute; top:8px; right:8px; background:rgba(15,23,42,0.75); color:#fff; border:none; border-radius:999px; padding:3px 9px; font-size:0.74rem; cursor:pointer;">✕ Clear</button>
-              </div>
-              <input type="file" id="leafUpload" accept="image/*" style="display:none;"/>
-              <div id="selectedFileLabel" style="font-size:0.78rem; color:#64748b; margin-top:6px;">No image selected yet.</div>
+              <h2 class="sec-title" data-i18n="s1_t">01. Live Farming News & Advisories</h2>
+              <p class="sec-sub" data-i18n="s1_s">Real-time TNAU, ICAR, and global agricultural updates filtered by Latest, Popular, Country, and District.</p>
             </div>
-            <div>
-              <div style="font-size:0.78rem; font-weight:700; color:#14532d; margin-bottom:6px;">PlantVillage Diseased Samples (Click or Drag)</div>
-              <div id="sampleGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
-                <div class="sample-card" draggable="true" data-src="assets/samples/tomato_early_blight.jpg" data-name="Tomato Early Blight" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
-                  <img src="assets/samples/tomato_early_blight.jpg" alt="Tomato Early Blight" style="width:100%; height:46px; object-fit:cover; display:block;"/>
-                  <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">1. Early Blight</div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">Live XML RSS • 7 Countries • 38 TN Districts</span>
+                <h3 class="slide-h3">Live Farming News & Advisories</h3>
+                <ul class="ppt-list"><li>On-demand loading keeps the dashboard fast until you click Get Live News.</li><li>Cascading Country → District filter lets farmers track local or national policies.</li><li>Verified headlines from TNAU, ICAR, PIB India, and regional newsrooms.</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
+                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
                 </div>
-                <div class="sample-card" draggable="true" data-src="assets/samples/tomato_late_blight.jpg" data-name="Tomato Late Blight" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
-                  <img src="assets/samples/tomato_late_blight.jpg" alt="Tomato Late Blight" style="width:100%; height:46px; object-fit:cover; display:block;"/>
-                  <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">2. Late Blight</div>
-                </div>
-                <div class="sample-card" draggable="true" data-src="assets/samples/tomato_bacterial_spot.jpg" data-name="Tomato Bacterial Spot" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
-                  <img src="assets/samples/tomato_bacterial_spot.jpg" alt="Tomato Bacterial Spot" style="width:100%; height:46px; object-fit:cover; display:block;"/>
-                  <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">3. Bacterial Spot</div>
-                </div>
-                <div class="sample-card" draggable="true" data-src="assets/samples/tomato_yellow_curl.jpg" data-name="Yellow Leaf Curl Virus" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
-                  <img src="assets/samples/tomato_yellow_curl.jpg" alt="Yellow Leaf Curl Virus" style="width:100%; height:46px; object-fit:cover; display:block;"/>
-                  <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">4. Yellow Leaf Curl</div>
-                </div>
-                <div class="sample-card" draggable="true" data-src="assets/samples/chilli_bacterial_spot.jpg" data-name="Chilli Bacterial Spot" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
-                  <img src="assets/samples/chilli_bacterial_spot.jpg" alt="Chilli Bacterial Spot" style="width:100%; height:46px; object-fit:cover; display:block;"/>
-                  <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">5. Chilli Spot</div>
-                </div>
-                <div class="sample-card" draggable="true" data-src="assets/samples/tomato_healthy.jpg" data-name="Healthy Leaf (Control)" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
-                  <img src="assets/samples/tomato_healthy.jpg" alt="Healthy Leaf" style="width:100%; height:46px; object-fit:cover; display:block;"/>
-                  <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">6. Healthy Control</div>
-                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/hero_tn_farm.jpg" alt="Live Farming News & Advisories"/>
               </div>
             </div>
           </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
-            <button class="btn" id="runMlScanBtn">Option 1: Run ML Leaf Classifier</button>
-            <button class="btn btn-outline" id="runGeminiVisionBtn">Option 2: Analyze with Gemini 2.5 AI</button>
-          </div>
-          <div id="mlScanResult" class="full-out" style="display:none;"></div>
-          <div id="aiScanResult" class="full-out" style="display:none; background:#f0fdf4; border-color:#86efac;"></div>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- 3. FARM DOCTOR (CLEAN, NO MODELS MENTIONED, PRE-QUESTIONS) -->
-  <section id="helper">
-    <div class="container">
-      <h2 class="sec-title" data-i18n="s9_t">3. Farm Doctor (English / தமிழ்)</h2>
-      <p class="sec-sub" data-i18n="s9_s">Tap a quick question below or type your own farming question to get instant, simple advice.</p>
-      <div class="grid-2">
-        <div class="card">
-          <span class="model-tag" data-i18n="pre_q_tag">Quick Farm Questions</span>
-          <div class="crop-pills" id="preQButtons" style="margin-top:8px;">
-            <button class="pill pre-q" data-q="Best drip fertilizer schedule for Tomato in Madurai?">Tomato Drip Fertilizer</button>
-            <button class="pill pre-q" data-q="How to control yellow leaf curl and thrips on Green Chilli safely?">Chilli Leaf Curl</button>
-            <button class="pill pre-q" data-q="How much water does Banana need per acre in summer?">Banana Water Need</button>
-            <button class="pill pre-q" data-q="How to improve low organic carbon in red sandy soil?">Improve Red Soil</button>
-            <button class="pill pre-q" data-q="Best time to harvest and store Small Onion to avoid rot?">Onion Storage Tips</button>
-          </div>
-        </div>
-        <div class="card">
-          <span class="model-tag" data-i18n="ask_tag">Ask Farm Doctor</span>
-          <textarea id="aiPrompt" rows="3" placeholder="Type your farming question here in English or Tamil..."></textarea>
-          <button class="btn" id="askGeminiBtn" data-i18n="btn_ask">Ask Farm Doctor</button>
-          <div id="aiReply" class="full-out" style="display:none; white-space:pre-wrap;"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. LIVE MANDI MARKET PRICES -->
-  <section id="mandi" class="alt">
-    <div class="container">
-      <h2 class="sec-title" data-i18n="s2_t">4. Live Mandi Market Prices (Real Data Only)</h2>
-      <p class="sec-sub" data-i18n="s2_s">Filter real Agmarknet market prices by district and vegetable, sort cleanly, and feed live prices directly into the Crop Income Calculator below.</p>
-      <div class="grid-2">
-        <div class="card">
-          <span class="model-tag" data-i18n="m_tag">API &amp; Code Used</span>
-          <h3 style="color:var(--green-dark);">Agmarknet / data.gov.in OGD API</h3>
-          <ul class="model-list">
-            <li>Live daily Min, Max, and Modal (Average) prices per 100 kg (1 Quintal).</li>
-            <li>Zero demo data — displays only live government records.</li>
-          </ul>
-          <code class="code-pill">GET /api/mandi?state=Tamil%20Nadu&amp;district=...&amp;commodity=...</code>
-        </div>
-        <div class="card">
-          <span class="model-tag" data-i18n="p_tag">Filter &amp; Sort Live Prices</span>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <select id="mandiDistSelect" style="margin:0;"><option value="">All Tamil Nadu</option></select>
-            <select id="mandiCropSelect" style="margin:0;">
-              <option value="">All Vegetables / Crops</option>
-              <option value="Tomato">Tomato</option>
-              <option value="Onion">Onion</option>
-              <option value="Green Chilli">Green Chilli</option>
-              <option value="Brinjal">Brinjal</option>
-              <option value="Bhindi(Ladies Finger)">Bhindi (Okra)</option>
-              <option value="Banana">Banana</option>
-              <option value="Coconut">Coconut</option>
-              <option value="Turmeric">Turmeric</option>
-              <option value="Potato">Potato</option>
-            </select>
-          </div>
-          <div class="sort-pills" id="mandiSortPills" style="margin-top:10px;">
-            <button class="pill active" data-sort="modal_desc">Highest Price</button>
-            <button class="pill" data-sort="modal_asc">Lowest Price</button>
-            <button class="pill" data-sort="market_asc">Market A–Z</button>
-            <button class="btn" id="fetchMandiBtn" data-i18n="btn_mkt">Get Live Prices</button>
-          </div>
-          <div id="mandiStatus" style="font-size:0.83rem; color:var(--green); font-weight:600;" data-i18n="mkt_status">Click Get Live Prices to load real Agmarknet data.</div>
-        </div>
-      </div>
-      <div class="card" style="margin-top:14px; overflow-x:auto;">
-        <table>
-          <thead><tr><th>Market (District)</th><th>Vegetable / Crop</th><th>Min</th><th>Max</th><th>Average (₹/100 kg)</th></tr></thead>
-          <tbody id="mandiBody">
-            <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:14px;">Click <strong>Get Live Prices</strong> above to load today's real Agmarknet prices.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. CROPS, 120-DAY PLAN & LIVE MARKET + ML INCOME CALCULATOR -->
-  <section id="crops">
-    <div class="container">
-      <h2 class="sec-title" data-i18n="s3_t">5. Crops, 120-Day Plan &amp; Live Market + ML Income</h2>
-      <p class="sec-sub" data-i18n="s3_s">Filter and sort 14 Tamil Nadu crops, then click "Predict ML Harvest &amp; Income" for FAO-56 + INCID + Live Market predictions.</p>
-      <div class="card" style="padding:12px 16px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
-        <div class="sort-pills" id="cropCatPills" style="margin:0;">
-          <button class="pill active" data-cat="all">All Crops</button>
-          <button class="pill" data-cat="veg">Vegetables</button>
-          <button class="pill" data-cat="fruit">Fruits</button>
-          <button class="pill" data-cat="cash">Spices &amp; Cash</button>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:0.8rem; font-weight:700; color:var(--green-dark);">Sort by:</span>
-          <select id="cropSortSelect" style="margin:0; width:auto; padding:6px 12px; font-size:0.83rem;">
-            <option value="income_desc">Highest Income / Acre</option>
-            <option value="days_asc">Fastest Harvest (Days)</option>
-            <option value="water_desc">Best Water Saver (%)</option>
-            <option value="gain_desc">Highest Drip Gain (%)</option>
-          </select>
-        </div>
-      </div>
-      <div class="crop-pills" id="cropPills"></div>
-      <div class="grid-2">
-        <div class="card">
-          <span class="model-tag" data-i18n="m_tag">Models, API &amp; Code Used</span>
-          <div class="photo-frame sm" style="margin-bottom:10px;">
-            <img id="cropImg" src="assets/hero_tn_farm.jpg" alt="Crop Photo"/>
-            <span class="photo-badge" id="cropBadge">Tomato (தக்காளி)</span>
-          </div>
-          <div id="cropDetails"></div>
-          <code class="code-pill">Income = ML_Adjusted_Yield × Live_Agmarknet_Modal_Price</code>
-        </div>
-        <div class="card">
-          <span class="model-tag" data-i18n="p_tag">Live Market + ML Income Predictor</span>
-          <label style="font-weight:700; display:block;" data-i18n="lbl_acres">Your Farm Size (Acres):</label>
-          <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
-            <input type="number" id="acresInput" value="5" min="1" max="500" style="margin:0; flex:1;"/>
-            <button class="btn" id="predictCropBtn">Predict ML Harvest &amp; Income</button>
-          </div>
-          <div id="roiOutput"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. WEATHER & CLIMATE -->
-  <section id="weather" class="alt">
-    <div class="container">
-      <h2 class="sec-title" data-i18n="s4_t">6. Weather &amp; Climate Forecast</h2>
-      <p class="sec-sub" data-i18n="s4_s">Live 3-day temperature, rainfall, and solar climate feeds for every Tamil Nadu district.</p>
-      <div class="grid-2">
-        <div class="card">
-          <span class="model-tag" data-i18n="m_tag">API &amp; Code Used</span>
-          <h3 style="color:var(--green-dark);">Open-Meteo + NASA POWER + IMD</h3>
-          <ul class="model-list">
-            <li>Daily Tmax/Tmin, rainfall (mm), and crop water evaporation (ET0).</li>
-          </ul>
-          <code class="code-pill">GET https://api.open-meteo.com/v1/forecast?latitude=...&amp;longitude=...</code>
-          <div class="photo-frame sm" style="margin-top:12px;">
-            <img src="assets/weather_farm_tn.jpg" alt="Weather Station"/>
-            <span class="photo-badge">Automated Farm Weather Station</span>
-          </div>
-        </div>
-        <div class="card">
-          <span class="model-tag" data-i18n="p_tag">Live District Weather</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <select id="wxDistSelect" style="flex:1; margin:0;"></select>
-            <button class="btn" id="fetchLiveWxBtn" data-i18n="btn_wx">Get Live Weather</button>
-            <button class="btn btn-outline" id="fetchNasaBtn">NASA Solar</button>
-          </div>
-          <div id="wxStatus" style="font-size:0.83rem; color:var(--green); font-weight:600; margin-top:8px;">Select a district and click "Get Live Weather" to load forecast.</div>
-          <div id="wxResultsWrap" style="display:none;">
-            <div class="wx-row" id="wxCards"></div>
-            <div id="nasaBox" style="margin-top:8px; font-size:0.83rem; color:var(--muted);"></div>
-            <div id="waterAdviceBox" class="full-out"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. SOIL HEALTH & IOT LAND INTELLIGENCE -->
-  <section id="soil">
-    <div class="container">
-      <h2 class="sec-title" data-i18n="s7_t">7. Soil Health &amp; IoT Land Intelligence</h2>
-      <p class="sec-sub">Combines TNAU 38-district SoilGrids baseline with live ESP32/LoRaWAN IoT NPK sensor telemetry and ICAR STCR fertilizer equations.</p>
-      <div class="grid-2">
-        <div class="card">
-          <span class="model-tag" data-i18n="m_tag">Models, IoT &amp; ICAR Equations</span>
-          <h3 style="color:var(--green-dark);">TNAU SoilGrids + ICAR STCR + IoT NPK Sensor</h3>
-          <ul class="model-list">
-            <li><strong>Soil Health Score (0–100):</strong> Weighted scoring across Soil pH, Organic Carbon, NPK availability, and Moisture.</li>
-            <li><strong>ICAR STCR Prescription:</strong> Calculates exact Urea, DAP, MOP, Gypsum, and Vermicompost doses (kg/acre) + Top-3 suited crops.</li>
-          </ul>
-          <code class="code-pill">ICAR STCR: Dose = (Target_Yield × Fn) - (Soil_NPK × Cs)</code>
-          <div class="photo-frame sm" style="margin-top:12px;">
-            <img id="districtImg" src="assets/hero_tn_farm.jpg" alt="District Soil Landscape"/>
-            <span class="photo-badge" id="districtBadge">Madurai • Southern Zone</span>
-          </div>
-        </div>
-        <div class="card">
-          <span class="model-tag" data-i18n="p_tag">IoT Sensor &amp; Soil Health Predictor</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
-            <select id="soilDistSelect" style="flex:1; margin:0;"></select>
-            <button class="btn btn-outline" id="loadIotSoilBtn">Simulate IoT NPK Sensor</button>
-          </div>
-          <div id="distMeta" style="font-size:0.85rem; color:var(--green-dark); font-weight:600; margin-bottom:8px;"></div>
-          <div id="soilBars" style="margin-bottom:10px;"></div>
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px;">
-            <div><label style="font-size:0.74rem; font-weight:700;">N (kg/ha)</label><input type="number" id="soilN" value="195" style="margin:2px 0 0; padding:6px 8px;"/></div>
-            <div><label style="font-size:0.74rem; font-weight:700;">P (kg/ha)</label><input type="number" id="soilP" value="18" style="margin:2px 0 0; padding:6px 8px;"/></div>
-            <div><label style="font-size:0.74rem; font-weight:700;">K (kg/ha)</label><input type="number" id="soilK" value="165" style="margin:2px 0 0; padding:6px 8px;"/></div>
-            <div><label style="font-size:0.74rem; font-weight:700;">Soil pH</label><input type="number" id="soilPh" value="6.8" step="0.1" style="margin:2px 0 0; padding:6px 8px;"/></div>
-            <div><label style="font-size:0.74rem; font-weight:700;">OC (%)</label><input type="number" id="soilOc" value="0.45" step="0.05" style="margin:2px 0 0; padding:6px 8px;"/></div>
-            <div><label style="font-size:0.74rem; font-weight:700;">Moisture (%)</label><input type="number" id="soilMoist" value="34" style="margin:2px 0 0; padding:6px 8px;"/></div>
-          </div>
-          <button class="btn" id="predictSoilBtn" style="width:100%;">Predict Soil Health, Fertilizer &amp; Best Crops</button>
-          <div id="soilDetailOut" class="full-out"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. ZOOMABLE SATELLITE MAP (GOOGLE-MAPS-STYLE PLACE SEARCH + CLICK AREA) -->
-  <section id="satellite" class="alt">
-    <div class="container">
-      <h2 class="sec-title" data-i18n="s5_t">8. Zoomable Satellite Field Map (Search Any Place)</h2>
-      <p class="sec-sub" data-i18n="s5_s">Search any village, town, or farm (like Google Maps), click on the map, and click "Scan Current Map Area" to fetch live Copernicus Sentinel-2 greenery.</p>
-      <div class="grid-2">
-        <div class="card">
-          <span class="model-tag" data-i18n="m_tag">Models, API &amp; Code Used</span>
-          <h3 style="color:var(--green-dark);">Leaflet.js + Nominatim Place Search + Sentinel-2</h3>
-          <code class="code-pill">GET /api/copernicus?bbox=west,south,east,north</code>
-          <div style="margin-top:12px; display:grid; grid-template-columns:1fr; gap:6px; font-size:0.82rem; background:var(--bg-soft); padding:12px; border-radius:12px; border:1px solid var(--border);">
-            <strong style="color:var(--green-dark);">What the Satellite Colors Mean (NDVI + NDWI + NDBI):</strong>
-            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#148c38;vertical-align:middle;margin-right:6px;"></span><strong>Dark Green:</strong> Dense, very healthy crops</div>
-            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#73cc47;vertical-align:middle;margin-right:6px;"></span><strong>Light Green:</strong> Growing / moderate crops</div>
-            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ebc740;vertical-align:middle;margin-right:6px;"></span><strong>Yellow:</strong> Thin crops / harvested / dry land</div>
-            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#bf8c59;vertical-align:middle;margin-right:6px;"></span><strong>Brown:</strong> Bare / ploughed farmland</div>
-            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#1f80e0;vertical-align:middle;margin-right:6px;"></span><strong>Blue:</strong> Rivers, lakes &amp; water tanks (NDWI + SCL)</div>
-            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#8c94a1;vertical-align:middle;margin-right:6px;"></span><strong>Gray:</strong> Roads &amp; buildings (NDBI built-up mask)</div>
-          </div>
-          <label style="display:block; margin-top:12px; font-size:0.84rem; font-weight:700;">Overlay Transparency:</label>
-          <input type="range" id="satOpacity" min="0" max="1" step="0.05" value="0.72"/>
-        </div>
-        <div class="card">
-          <span class="model-tag" data-i18n="p_tag">Search Place Like Google Maps &amp; Scan</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
-            <div style="position:relative; flex:1; min-width:220px;">
-              <input type="text" id="satPlaceSearch" autocomplete="off" placeholder="Search any village, town, address, or lat,lon (e.g. Melur, Pollachi, 10.02, 78.34)" style="width:100%; margin:0;"/>
-              <div id="satSuggestBox" style="display:none; position:absolute; top:100%; left:0; right:0; z-index:1100; background:#fff; border:1px solid var(--border-strong); border-radius:10px; box-shadow:0 10px 24px rgba(15,23,42,0.14); max-height:220px; overflow-y:auto; margin-top:4px;"></div>
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Critical pest alerts, MSP announcements, and subsidy deadlines are scattered across dozens of portals.</li><li>Farmers often miss district-specific advisories or read outdated forwarded messages.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Aggregates live Google News RSS feeds into 4 clean modes: Latest, Popular, Country Based, and District Based.</li><li>Selecting any country dynamically populates its agricultural districts/regions.</li></ul>
+              </div>
             </div>
-            <button class="btn btn-outline" id="findPlaceBtn">Find Place</button>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
-            <select id="satDistSelect" style="flex:1; margin:0;"></select>
-            <button class="btn" id="testSentinelBtn">Scan Current Map Area</button>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">Google News RSS + Serverless Proxy (/api/news)</span>
+                <span class="model-tag gold">HTTP 200 Live Feed • Zero API Key Required</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">Country & District</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">/api/news RSS Parser</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Verified Advisories</text>
+              </svg>
+              <ul class="ppt-list"><li>Serverless XML parser extracts title, source, publication timestamp, and direct article link.</li><li>Supports edition parameters (hl, gl, ceid) for India, US, UK, Australia, Kenya, Brazil, and Japan.</li></ul>
+              <code class="code-pill">GET /api/news?mode=district&country=India&gl=IN&district=Madurai</code>
+              <div class="src-links"><a class="src-chip" href="https://news.google.com/" target="_blank" rel="noopener">↗ Google News RSS Search</a><a class="src-chip" href="https://icar.org.in/" target="_blank" rel="noopener">↗ ICAR Official Portal</a><a class="src-chip" href="https://agritech.tnau.ac.in/" target="_blank" rel="noopener">↗ TNAU Agritech Portal</a></div>
+            </div>
           </div>
-          <div id="satMap"></div>
-          <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span class="tip-pill" id="satScorePill">Search a place or click on map, then click Scan</span>
-            <span id="satStatus" style="font-size:0.8rem; color:var(--muted);"></span>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div class="card">
+            <span class="model-tag" data-i18n="p_tag">Filter &amp; Load Live News</span>
+            <div class="sort-pills" id="newsSortPills" style="margin-bottom:8px;">
+              <button class="pill active" data-mode="latest">Latest</button>
+              <button class="pill" data-mode="popular">Popular</button>
+              <button class="pill" data-mode="country">Country Based</button>
+              <button class="pill" data-mode="district">District Based</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+              <select id="newsCountrySelect" style="flex:1; min-width:130px; margin:0; display:none;">
+                <option value="India|IN" selected>India (IN)</option>
+                <option value="United States|US">United States (US)</option>
+                <option value="United Kingdom|GB">United Kingdom (UK)</option>
+                <option value="Australia|AU">Australia (AU)</option>
+                <option value="Kenya|KE">Kenya (KE)</option>
+                <option value="Brazil|BR">Brazil (BR)</option>
+                <option value="Japan|JP">Japan (JP)</option>
+              </select>
+              <select id="newsDistSelect" style="flex:1; min-width:150px; margin:0; display:none;"></select>
+              <button class="btn" id="refreshNewsBtn" data-i18n="btn_news">Get Live News</button>
+            </div>
+            <div id="newsList" style="font-size:0.86rem; color:var(--muted);">Click <strong>Get Live News</strong> above to load live farming advisories.</div>
+          </div>
           </div>
         </div>
       </div>
     </div>
   </section>
-
-  <!-- 9. WATER (FAO-56 + LEACHING FRACTION + PUMP RUNTIME) -->
-  <section id="water">
+  <section id="doctor" class="ppt-section alt">
     <div class="container">
-      <h2 class="sec-title" data-i18n="s6_t">9. Smart Water Saving &amp; Borewell Salinity (FAO-56)</h2>
-      <p class="sec-sub">Calculates daily crop water using FAO-56 Penman-Monteith ET0, crop growth stage (Kc), effective rainfall, FAO-29 salinity leaching fraction, and pump runtime.</p>
-      <div class="grid-2">
-        <div class="card">
-          <span class="model-tag" data-i18n="m_tag">Models &amp; Open-Source Equations</span>
-          <h3 style="color:var(--green-dark);">FAO-56 Crop ETc + FAO-29 Salinity Leaching</h3>
-          <ul class="model-list">
-            <li><strong>Net Irrigation:</strong> <code>(ET0 × Kc_stage) - Effective_Rain</code> adjusted by soil retention.</li>
-            <li><strong>Salinity Leaching (LR):</strong> <code>LR = ECw / (5 × EC_threshold - ECw)</code> prevents root salt burn.</li>
-            <li><strong>Pump Runtime:</strong> Converts Liters/acre into exact borewell runtime hours for 3/5/7.5 HP motors.</li>
-          </ul>
-          <code class="code-pill">Gross_Liters = ((ET0 * Kc - EffRain) * 4047 / (1 - LR)) / Eff</code>
-        </div>
-        <div class="card">
-          <span class="model-tag" data-i18n="p_tag">FAO-56 Daily Water &amp; Pump Calculator</span>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div class="ppt-deck" data-deck="doctor">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">02</span>
             <div>
-              <label style="font-size:0.75rem; font-weight:700;">Irrigation Method</label>
-              <select id="irrMethod" style="margin:2px 0 0;">
-                <option value="drip">Drip Irrigation (90% eff.)</option>
-                <option value="sprinkler">Sprinkler (75% eff.)</option>
-                <option value="flood">Open Flood (50% eff.)</option>
+              <h2 class="sec-title" data-i18n="s8_t">02. Crop Doctor (ML Classifier + Vision AI)</h2>
+              <p class="sec-sub" data-i18n="s8_s">Dual-engine leaf disease diagnosis combining in-browser PlantVillage ML and Gemini Vision AI.</p>
+            </div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">6/6 (100%) Sample Accuracy • Dual Engine</span>
+                <h3 class="slide-h3">Crop Doctor (ML Classifier + Vision AI)</h3>
+                <ul class="ppt-list"><li>Empty drag-and-drop scanner with 6 real PlantVillage diseased & healthy leaf samples.</li><li>Option 1 runs instant offline-capable PlantVillage 5-feature ML classification.</li><li>Option 2 sends the leaf photo to Gemini Vision AI for detailed CIB&RC next steps.</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
+                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/crop_doctor_leaf.jpg" alt="Crop Doctor (ML Classifier + Vision AI)"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Farmers lose 20–40% of yield when fungal blight, bacterial spot, or viral leaf curl is misidentified.</li><li>Pure cloud AI can stall on slow rural networks, while naive color counters mistake red fruit for lesions.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Masks out neutral backgrounds and ripe red fruit before extracting 5 spectral & texture features.</li><li>Ranks Top-3 probable diseases with confidence % and pairs it with Gemini Vision agronomy advice.</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">PlantVillage 5-Feature KNN/Softmax + Gemini Vision AI</span>
+                <span class="model-tag gold">6/6 (100%) on PlantVillage Reference Samples</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">Leaf Photo / Drop</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">5-Feature ML + Gemini</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Top-3 Disease + Spray</text>
+              </svg>
+              <ul class="ppt-list"><li>Option 1 extracts ExG Excess Green, Chlorosis Yellow, Dark Necrosis, Rust-Blight Ratio, and Sobel Edge Variance.</li><li>Option 2 calls POST /api/gemini across gemini-flash-lite-latest → gemini-3.1-flash-lite → gemini-3-flash-preview.</li></ul>
+              <code class="code-pill">vec = [ExG, Yellow, DarkNec, RustBrown, EdgeVar] -> Softmax(PV_MODELS)</code>
+              <div class="src-links"><a class="src-chip" href="https://github.com/spMohanty/PlantVillage-Dataset" target="_blank" rel="noopener">↗ PlantVillage Dataset (GitHub)</a><a class="src-chip" href="https://ai.google.dev/" target="_blank" rel="noopener">↗ Google Gemini API Docs</a><a class="src-chip" href="https://ppqs.gov.in/" target="_blank" rel="noopener">↗ CIB&RC Safe Pesticides</a></div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div class="card">
+            <span class="model-tag" data-i18n="p_tag">Upload Leaf Photo &amp; PlantVillage Samples</span>
+            <div class="doc-split">
+              <div>
+                <div id="dropZone" style="border:2px dashed #86efac; border-radius:12px; background:#faf8f3; min-height:205px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px; text-align:center; cursor:pointer; position:relative; overflow:hidden; transition:border-color 0.2s, background 0.2s;">
+                  <div id="dropPlaceholder">
+                    <div style="font-size:1.7rem; margin-bottom:4px;">📷</div>
+                    <div style="font-weight:700; color:var(--green-dark); font-size:0.9rem;">Drag &amp; Drop Leaf / Crop Photo</div>
+                    <div style="font-size:0.78rem; color:var(--muted); margin:4px 0 8px;">or click to upload, or pick a diseased sample →</div>
+                    <span class="pill" style="display:inline-block; pointer-events:none;">Choose Image</span>
+                  </div>
+                  <img id="leafPreview" alt="Selected Crop or Leaf" style="display:none; width:100%; height:195px; object-fit:cover; border-radius:8px;"/>
+                  <button type="button" id="clearLeafBtn" style="display:none; position:absolute; top:8px; right:8px; background:rgba(15,23,42,0.78); color:#fff; border:none; border-radius:999px; padding:3px 9px; font-size:0.74rem; cursor:pointer;">✕ Clear</button>
+                </div>
+                <input type="file" id="leafUpload" accept="image/*" style="display:none;"/>
+                <div id="selectedFileLabel" style="font-size:0.78rem; color:var(--muted); margin-top:6px;">No image selected yet.</div>
+              </div>
+              <div>
+                <div style="font-size:0.78rem; font-weight:700; color:var(--green-dark); margin-bottom:6px;">PlantVillage Diseased Samples (Click or Drag)</div>
+                <div id="sampleGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+                  <div class="sample-card" draggable="true" data-src="assets/samples/tomato_early_blight.jpg" data-name="Tomato Early Blight" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
+                    <img src="assets/samples/tomato_early_blight.jpg" alt="Tomato Early Blight" style="width:100%; height:46px; object-fit:cover; display:block;"/>
+                    <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">1. Early Blight</div>
+                  </div>
+                  <div class="sample-card" draggable="true" data-src="assets/samples/tomato_late_blight.jpg" data-name="Tomato Late Blight" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
+                    <img src="assets/samples/tomato_late_blight.jpg" alt="Tomato Late Blight" style="width:100%; height:46px; object-fit:cover; display:block;"/>
+                    <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">2. Late Blight</div>
+                  </div>
+                  <div class="sample-card" draggable="true" data-src="assets/samples/tomato_bacterial_spot.jpg" data-name="Tomato Bacterial Spot" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
+                    <img src="assets/samples/tomato_bacterial_spot.jpg" alt="Tomato Bacterial Spot" style="width:100%; height:46px; object-fit:cover; display:block;"/>
+                    <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">3. Bacterial Spot</div>
+                  </div>
+                  <div class="sample-card" draggable="true" data-src="assets/samples/tomato_yellow_curl.jpg" data-name="Yellow Leaf Curl Virus" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
+                    <img src="assets/samples/tomato_yellow_curl.jpg" alt="Yellow Leaf Curl Virus" style="width:100%; height:46px; object-fit:cover; display:block;"/>
+                    <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">4. Yellow Leaf Curl</div>
+                  </div>
+                  <div class="sample-card" draggable="true" data-src="assets/samples/chilli_bacterial_spot.jpg" data-name="Chilli Bacterial Spot" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
+                    <img src="assets/samples/chilli_bacterial_spot.jpg" alt="Chilli Bacterial Spot" style="width:100%; height:46px; object-fit:cover; display:block;"/>
+                    <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">5. Chilli Spot</div>
+                  </div>
+                  <div class="sample-card" draggable="true" data-src="assets/samples/tomato_healthy.jpg" data-name="Healthy Leaf (Control)" style="border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:grab; background:#fff;">
+                    <img src="assets/samples/tomato_healthy.jpg" alt="Healthy Leaf" style="width:100%; height:46px; object-fit:cover; display:block;"/>
+                    <div style="font-size:0.7rem; font-weight:600; padding:3px 5px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">6. Healthy Control</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+              <button class="btn" id="runMlScanBtn">Option 1: Run ML Leaf Classifier</button>
+              <button class="btn btn-outline" id="runGeminiVisionBtn">Option 2: Analyze with Gemini 2.5 AI</button>
+            </div>
+            <div id="mlScanResult" class="full-out" style="display:none;"></div>
+            <div id="aiScanResult" class="full-out" style="display:none; background:#f0fdf4; border-color:#86efac;"></div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="helper" class="ppt-section">
+    <div class="container">
+      <div class="ppt-deck" data-deck="helper">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">03</span>
+            <div>
+              <h2 class="sec-title" data-i18n="s9_t">03. Farm Doctor (English / தமிழ்)</h2>
+              <p class="sec-sub" data-i18n="s9_s">Clean bilingual agronomy advisor with one-tap quick questions and concise farmer-friendly answers.</p>
+            </div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">Bilingual EN / தமிழ் • <130 Words Concise</span>
+                <h3 class="slide-h3">Farm Doctor (English / தமிழ்)</h3>
+                <ul class="ppt-list"><li>Zero technical jargon — designed specifically for quick field use by farmers.</li><li>5 instant quick-question pills cover fertilizer, leaf curl, water, red soil, and storage.</li><li>Automatically responds in English or Tamil based on the active language mode.</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
+                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/crop_chilli_tn.jpg" alt="Farm Doctor (English / தமிழ்)"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Generic chatbots give long, wall-of-text essays filled with confusing technical terms.</li><li>Typing complex crop questions on a mobile phone in the field takes too much time.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Pre-loaded quick farm question buttons trigger instant structured responses in one tap.</li><li>Formatted Markdown renderer turns headings and bullet points into clean, scannable advice.</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">Gemini Flash-Lite Bilingual Agronomy Proxy (/api/gemini)</span>
+                <span class="model-tag gold">Verified Live Response (<2s latency)</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">Quick Tap / Query</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Gemini Flash-Lite</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Structured EN/TA Advice</text>
+              </svg>
+              <ul class="ppt-list"><li>Enforces <130-word concise prompt engineering with clear headings and short bullet points.</li><li>Automatic fallback chain ensures high availability even during peak API load.</li></ul>
+              <code class="code-pill">POST /api/gemini { prompt: 'Answer in Tamil/English for TN farmer...' }</code>
+              <div class="src-links"><a class="src-chip" href="https://ai.google.dev/" target="_blank" rel="noopener">↗ Google Gemini API</a><a class="src-chip" href="https://agritech.tnau.ac.in/crop_protection/crop_prot.html" target="_blank" rel="noopener">↗ TNAU Crop Protection</a></div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div class="grid-2">
+            <div class="card">
+              <span class="model-tag" data-i18n="pre_q_tag">Quick Farm Questions</span>
+              <div class="crop-pills" id="preQButtons" style="margin-top:8px;">
+                <button class="pill pre-q" data-q="Best drip fertilizer schedule for Tomato in Madurai?">Tomato Drip Fertilizer</button>
+                <button class="pill pre-q" data-q="How to control yellow leaf curl and thrips on Green Chilli safely?">Chilli Leaf Curl</button>
+                <button class="pill pre-q" data-q="How much water does Banana need per acre in summer?">Banana Water Need</button>
+                <button class="pill pre-q" data-q="How to improve low organic carbon in red sandy soil?">Improve Red Soil</button>
+                <button class="pill pre-q" data-q="Best time to harvest and store Small Onion to avoid rot?">Onion Storage Tips</button>
+              </div>
+            </div>
+            <div class="card">
+              <span class="model-tag" data-i18n="ask_tag">Ask Farm Doctor</span>
+              <textarea id="aiPrompt" rows="3" placeholder="Type your farming question here in English or Tamil..."></textarea>
+              <button class="btn" id="askGeminiBtn" data-i18n="btn_ask">Ask Farm Doctor</button>
+              <div id="aiReply" class="full-out" style="display:none; white-space:pre-wrap;"></div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="mandi" class="ppt-section alt">
+    <div class="container">
+      <div class="ppt-deck" data-deck="mandi">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">04</span>
+            <div>
+              <h2 class="sec-title" data-i18n="s2_t">04. Live Mandi Market Prices (Real Data Only)</h2>
+              <p class="sec-sub" data-i18n="s2_s">Official Agmarknet / data.gov.in wholesale prices by district and vegetable with clean sorting.</p>
+            </div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">0 Demo Data • Direct Agmarknet Sync</span>
+                <h3 class="slide-h3">Live Mandi Market Prices (Real Data Only)</h3>
+                <ul class="ppt-list"><li>Displays only real government market records — zero synthetic or demo numbers.</li><li>Filter by any of the 38 Tamil Nadu districts and key vegetables/crops.</li><li>Automatically syncs live ₹/kg modal prices straight into Section 5's Income Predictor.</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
+                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/crop_banana_tn.jpg" alt="Live Mandi Market Prices (Real Data Only)"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Middlemen price opacity forces farmers to sell without knowing nearby mandi modal rates.</li><li>Many apps show static cached prices that mislead harvest timing decisions.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Queries live Agmarknet OGD API with a browser-direct CORS fallback if datacenter IPs are blocked.</li><li>One-click sort pills rank markets by Highest Price, Lowest Price, or Market A–Z.</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">Agmarknet / data.gov.in OGD Resource API (/api/mandi)</span>
+                <span class="model-tag gold">100% Live Government Records (Min / Max / Modal)</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">District + Crop</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">data.gov.in Agmarknet</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Sorted ₹/kg + ROI Sync</text>
+              </svg>
+              <ul class="ppt-list"><li>Serverless Node HTTPS client queries resource 9ef84268-d588-465a-a308-a864a43d0070.</li><li>Converts ₹/100 kg quintal modal rates into ₹/kg for crop revenue modeling.</li></ul>
+              <code class="code-pill">GET /api/mandi?state=Tamil%20Nadu&district=Madurai&commodity=Tomato</code>
+              <div class="src-links"><a class="src-chip" href="https://data.gov.in/" target="_blank" rel="noopener">↗ Open Government Data (data.gov.in)</a><a class="src-chip" href="https://agmarknet.gov.in/" target="_blank" rel="noopener">↗ Agmarknet Portal</a></div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div class="card">
+            <span class="model-tag" data-i18n="p_tag">Filter &amp; Sort Live Prices</span>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <select id="mandiDistSelect" style="margin:0;"><option value="">All Tamil Nadu</option></select>
+              <select id="mandiCropSelect" style="margin:0;">
+                <option value="">All Vegetables / Crops</option>
+                <option value="Tomato">Tomato</option>
+                <option value="Onion">Onion</option>
+                <option value="Green Chilli">Green Chilli</option>
+                <option value="Brinjal">Brinjal</option>
+                <option value="Bhindi(Ladies Finger)">Bhindi (Okra)</option>
+                <option value="Banana">Banana</option>
+                <option value="Coconut">Coconut</option>
+                <option value="Turmeric">Turmeric</option>
+                <option value="Potato">Potato</option>
               </select>
             </div>
-            <div>
-              <label style="font-size:0.75rem; font-weight:700;">Crop Growth Stage</label>
-              <select id="waterStage" style="margin:2px 0 0;">
-                <option value="ini">Initial Stage (Kc_ini)</option>
-                <option value="mid" selected>Mid-Season Peak (Kc_mid)</option>
-                <option value="late">Late / Maturity (Kc_end)</option>
-              </select>
+            <div class="sort-pills" id="mandiSortPills" style="margin-top:10px;">
+              <button class="pill active" data-sort="modal_desc">Highest Price</button>
+              <button class="pill" data-sort="modal_asc">Lowest Price</button>
+              <button class="pill" data-sort="market_asc">Market A–Z</button>
+              <button class="btn" id="fetchMandiBtn" data-i18n="btn_mkt">Get Live Prices</button>
             </div>
-            <div>
-              <label style="font-size:0.75rem; font-weight:700;">Soil Texture</label>
-              <select id="waterSoilType" style="margin:2px 0 0;">
-                <option value="sandy">Sandy / Red Loam</option>
-                <option value="loam" selected>Medium Loam</option>
-                <option value="clay">Black Clay</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-size:0.75rem; font-weight:700;">Borewell Pump (HP)</label>
-              <select id="pumpHp" style="margin:2px 0 0;">
-                <option value="3">3 HP (16,000 L/hr)</option>
-                <option value="5" selected>5 HP (25,000 L/hr)</option>
-                <option value="7.5">7.5 HP (36,000 L/hr)</option>
-              </select>
+            <div id="mandiStatus" style="font-size:0.83rem; color:var(--green); font-weight:600;" data-i18n="mkt_status">Click Get Live Prices to load real Agmarknet data.</div>
+            <div style="overflow-x:auto; margin-top:10px;">
+              <table>
+                <thead><tr><th>Market (District)</th><th>Vegetable / Crop</th><th>Min</th><th>Max</th><th>Average (₹/100 kg)</th></tr></thead>
+                <tbody id="mandiBody">
+                  <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:14px;">Click <strong>Get Live Prices</strong> above to load today's real Agmarknet prices.</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
-          <label style="font-size:0.75rem; font-weight:700; display:block; margin-top:8px;">Borewell Water Salinity EC (dS/m, normal &lt; 0.75):</label>
-          <input type="number" id="waterEc" value="0.65" step="0.1" min="0.1" max="5.0" style="margin:2px 0 10px;"/>
-          <div id="waterOutput" class="full-out"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="crops" class="ppt-section">
+    <div class="container">
+      <div class="ppt-deck" data-deck="crops">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">05</span>
+            <div>
+              <h2 class="sec-title" data-i18n="s3_t">05. Crops, 120-Day Plan & Live Market + ML Income</h2>
+              <p class="sec-sub" data-i18n="s3_s">Filter and sort 14 Tamil Nadu crops, inspect growth stages, and predict drip-adjusted harvest income.</p>
+            </div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">14 TN Crops • Category Filter + 4-Way Sort</span>
+                <h3 class="slide-h3">Crops, 120-Day Plan & Live Market + ML Income</h3>
+                <ul class="ppt-list"><li>Filter crops by Vegetables, Fruits, or Spices & Cash crops in one click.</li><li>Sort dynamically by Highest Income/Acre, Fastest Harvest, Water Saver, or Drip Gain.</li><li>Click 'Predict ML Harvest & Income' to combine climate stress, drip yield, and live mandi rates.</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
+                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/crop_chilli_tn.jpg" alt="Crops, 120-Day Plan & Live Market + ML Income"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Farmers struggle to compare harvest duration, water savings, and profit across crops side-by-side.</li><li>Static yield calculators ignore district rainfall stress and real-time market price swings.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Combines FAO-56 stage days (Ini/Dev/Mid/Late), INCID drip yield gains, and district rainfall climate factors.</li><li>On-demand Predict button calculates total harvest kg and gross ₹ revenue for your exact acreage.</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">FAO-56 Crop Stages + INCID Drip + Live Market ML Factor</span>
+                <span class="model-tag gold">14 Validated Tamil Nadu Master Crops</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">Crop + Acres + Mandi</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">FAO-56 + INCID + ML</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Harvest kg + Gross ₹</text>
+              </svg>
+              <ul class="ppt-list"><li>Climate factor adjusts yield (1.04x vs 0.96x) using district annual rainfall thresholds.</li><li>Pulls live Agmarknet modal price per kg when fetched in Section 4, else uses verified baseline.</li></ul>
+              <code class="code-pill">Income = Yield_Acre * Acres * (1 + DripGain) * ClimateML * LivePrice</code>
+              <div class="src-links"><a class="src-chip" href="https://www.fao.org/3/X0490E/x0490e00.htm" target="_blank" rel="noopener">↗ FAO-56 Crop Evapotranspiration</a><a class="src-chip" href="https://icid-ciid.org/" target="_blank" rel="noopener">↗ INCID Micro-Irrigation</a></div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div>
+            <div class="card" style="padding:12px 16px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+              <div class="sort-pills" id="cropCatPills" style="margin:0;">
+                <button class="pill active" data-cat="all">All Crops</button>
+                <button class="pill" data-cat="veg">Vegetables</button>
+                <button class="pill" data-cat="fruit">Fruits</button>
+                <button class="pill" data-cat="cash">Spices &amp; Cash</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:0.8rem; font-weight:700; color:var(--green-dark);">Sort by:</span>
+                <select id="cropSortSelect" style="margin:0; width:auto; padding:6px 12px; font-size:0.83rem;">
+                  <option value="income_desc">Highest Income / Acre</option>
+                  <option value="days_asc">Fastest Harvest (Days)</option>
+                  <option value="water_desc">Best Water Saver (%)</option>
+                  <option value="gain_desc">Highest Drip Gain (%)</option>
+                </select>
+              </div>
+            </div>
+            <div class="crop-pills" id="cropPills"></div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="photo-frame sm" style="margin-bottom:10px;">
+                  <img id="cropImg" src="assets/hero_tn_farm.jpg" alt="Crop Photo"/>
+                  <span class="photo-badge" id="cropBadge">Tomato (தக்காளி)</span>
+                </div>
+                <div id="cropDetails"></div>
+              </div>
+              <div class="card">
+                <span class="model-tag" data-i18n="p_tag">Live Market + ML Income Predictor</span>
+                <label style="font-weight:700; display:block;" data-i18n="lbl_acres">Your Farm Size (Acres):</label>
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+                  <input type="number" id="acresInput" value="5" min="1" max="500" style="margin:0; flex:1;"/>
+                  <button class="btn" id="predictCropBtn">Predict ML Harvest &amp; Income</button>
+                </div>
+                <div id="roiOutput"></div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="weather" class="ppt-section alt">
+    <div class="container">
+      <div class="ppt-deck" data-deck="weather">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">06</span>
+            <div>
+              <h2 class="sec-title" data-i18n="s4_t">06. Weather & Climate Forecast (On-Demand)</h2>
+              <p class="sec-sub" data-i18n="s4_s">Live 3-day Open-Meteo temperature, rainfall, and ET0 plus NASA POWER solar radiation.</p>
+            </div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">38 Districts • Open-Meteo + NASA POWER</span>
+                <h3 class="slide-h3">Weather & Climate Forecast (On-Demand)</h3>
+                <ul class="ppt-list"><li>Clean on-demand loading — results appear only after clicking Get Live Weather or NASA Solar.</li><li>Displays 3-day Tmax, precipitation (mm), and smart drip irrigation advice.</li><li>Automatically feeds live ET0 and rainfall into Section 9's FAO-56 water calculator.</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
+                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/weather_farm_tn.jpg" alt="Weather & Climate Forecast (On-Demand)"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Running borewell pumps before a rainstorm wastes groundwater, electricity, and fertilizer.</li><li>Generic city weather apps lack agricultural evapotranspiration (ET0) and solar radiation metrics.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Fetches hyperlocal coordinates for all 38 Tamil Nadu districts from Open-Meteo and NASA POWER.</li><li>Triggers immediate watering-reduction alerts whenever >=5 mm rain is forecast.</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">Open-Meteo Forecast API + NASA POWER Agroclimatology</span>
+                <span class="model-tag gold">Live Daily Tmax/Tmin, Rain & FAO ET0 Feed</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">District Lat/Lon</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Open-Meteo + NASA</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">3-Day Rain + ET0 Sync</text>
+              </svg>
+              <ul class="ppt-list"><li>Queries et0_fao_evapotranspiration alongside precipitation_sum for Asia/Kolkata timezone.</li><li>NASA POWER supplies historical T2M and ALLSKY_SFC_SW_DWN solar irradiance.</li></ul>
+              <code class="code-pill">GET api.open-meteo.com/v1/forecast?daily=et0_fao_evapotranspiration</code>
+              <div class="src-links"><a class="src-chip" href="https://open-meteo.com/" target="_blank" rel="noopener">↗ Open-Meteo Weather API</a><a class="src-chip" href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">↗ NASA POWER Project</a></div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div class="card">
+            <span class="model-tag" data-i18n="p_tag">Live District Weather</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="wxDistSelect" style="flex:1; margin:0;"></select>
+              <button class="btn" id="fetchLiveWxBtn" data-i18n="btn_wx">Get Live Weather</button>
+              <button class="btn btn-outline" id="fetchNasaBtn">NASA Solar</button>
+            </div>
+            <div id="wxStatus" style="font-size:0.83rem; color:var(--green); font-weight:600; margin-top:8px;">Select a district and click "Get Live Weather" to load forecast.</div>
+            <div id="wxResultsWrap" style="display:none;">
+              <div class="wx-row" id="wxCards"></div>
+              <div id="nasaBox" style="margin-top:8px; font-size:0.83rem; color:var(--muted);"></div>
+              <div id="waterAdviceBox" class="full-out"></div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="soil" class="ppt-section">
+    <div class="container">
+      <div class="ppt-deck" data-deck="soil">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">07</span>
+            <div>
+              <h2 class="sec-title" data-i18n="s7_t">07. Soil Health & IoT Land Intelligence</h2>
+              <p class="sec-sub" data-i18n="s7_s">TNAU 38-district SoilGrids baselines paired with IoT NPK telemetry and ICAR STCR fertilizer doses.</p>
+            </div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">0–100 Health Score • ICAR STCR + IoT NPK</span>
+                <h3 class="slide-h3">Soil Health & IoT Land Intelligence</h3>
+                <ul class="ppt-list"><li>Inspect dominant soil groups (Red Sandy Loam, Black Clay, Alluvial) across 38 TN districts.</li><li>Simulate live ESP32/LoRaWAN IoT NPK sensor readings or enter your Soil Health Card values.</li><li>Predicts Soil Health Score (0–100), exact Urea/DAP/MOP kg/acre, amendments, and Top-3 crops.</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
+                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/zone_cauvery_delta.jpg" alt="Soil Health & IoT Land Intelligence"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Blind blanket fertilizer application degrades soil organic carbon and wastes input money.</li><li>Static soil maps alone don't tell a farmer how many kg of Urea, DAP, or Gypsum to apply today.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Combines district soil baselines with interactive N, P, K, pH, OC%, and Moisture% inputs.</li><li>Runs ICAR STCR equations to output exact bag quantities and pH/carbon amendments.</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">TNAU SoilGrids + IoT NPK Telemetry + ICAR STCR Equations</span>
+                <span class="model-tag gold">38 TN Districts Verified Soil Climate JSON</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">IoT NPK + pH + OC</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">ICAR STCR Scorer</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Score + Fertilizer + Crops</text>
+              </svg>
+              <ul class="ppt-list"><li>Weighted Soil Health Index scores pH (25 pts), Organic Carbon (20 pts), NPK (35 pts), and Moisture (20 pts).</li><li>Recommends Gypsum for alkaline soil (pH > 7.8) or Agricultural Lime for acidic soil (pH < 5.8).</li></ul>
+              <code class="code-pill">ICAR_STCR: Urea = max(15, 55 - N*0.14) * 2.17 kg/acre</code>
+              <div class="src-links"><a class="src-chip" href="https://soilgrids.org/" target="_blank" rel="noopener">↗ ISRIC SoilGrids</a><a class="src-chip" href="https://soilhealth.dac.gov.in/" target="_blank" rel="noopener">↗ Soil Health Card India</a><a class="src-chip" href="https://icar.org.in/" target="_blank" rel="noopener">↗ ICAR STCR Portal</a></div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div class="grid-2">
+            <div class="card">
+              <div class="photo-frame sm" style="margin-bottom:10px;">
+                <img id="districtImg" src="assets/hero_tn_farm.jpg" alt="District Soil Landscape"/>
+                <span class="photo-badge" id="districtBadge">Madurai • Southern Zone</span>
+              </div>
+              <div id="distMeta" style="font-size:0.85rem; color:var(--green-dark); font-weight:600; margin-bottom:8px;"></div>
+              <div id="soilBars"></div>
+            </div>
+            <div class="card">
+              <span class="model-tag" data-i18n="p_tag">IoT Sensor &amp; Soil Health Predictor</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                <select id="soilDistSelect" style="flex:1; margin:0;"></select>
+                <button class="btn btn-outline" id="loadIotSoilBtn">Simulate IoT NPK Sensor</button>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px;">
+                <div><label style="font-size:0.74rem; font-weight:700;">N (kg/ha)</label><input type="number" id="soilN" value="195" style="margin:2px 0 0; padding:6px 8px;"/></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">P (kg/ha)</label><input type="number" id="soilP" value="18" style="margin:2px 0 0; padding:6px 8px;"/></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">K (kg/ha)</label><input type="number" id="soilK" value="165" style="margin:2px 0 0; padding:6px 8px;"/></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Soil pH</label><input type="number" id="soilPh" value="6.8" step="0.1" style="margin:2px 0 0; padding:6px 8px;"/></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">OC (%)</label><input type="number" id="soilOc" value="0.45" step="0.05" style="margin:2px 0 0; padding:6px 8px;"/></div>
+                <div><label style="font-size:0.74rem; font-weight:700;">Moisture (%)</label><input type="number" id="soilMoist" value="34" style="margin:2px 0 0; padding:6px 8px;"/></div>
+              </div>
+              <button class="btn" id="predictSoilBtn" style="width:100%;">Predict Soil Health, Fertilizer &amp; Best Crops</button>
+              <div id="soilDetailOut" class="full-out"></div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="satellite" class="ppt-section alt">
+    <div class="container">
+      <div class="ppt-deck" data-deck="satellite">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">08</span>
+            <div>
+              <h2 class="sec-title" data-i18n="s5_t">08. Zoomable Satellite Field Map (Smart Search)</h2>
+              <p class="sec-sub" data-i18n="s5_s">Google-Maps-style village/coordinate search with multi-spectral Copernicus Sentinel-2 L2A scanning.</p>
+            </div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">10m Sentinel-2 • NDVI + NDWI + NDBI + SCL</span>
+                <h3 class="slide-h3">Zoomable Satellite Field Map (Smart Search)</h3>
+                <ul class="ppt-list"><li>Smart autocomplete search bar (Photon + Nominatim + raw lat,lon) jumps to any village or farm.</li><li>Click anywhere on the map or scan the current viewport at 10m Sentinel-2 resolution.</li><li>Separates crops (Green/Yellow), bare soil (Brown), rivers/lakes (Blue), and roads/buildings (Gray).</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
+                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/satellite_ndvi_farm.jpg" alt="Zoomable Satellite Field Map (Smart Search)"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Basic NDVI-only satellite maps misclassify rivers, lakes, and concrete roads as bare or dry farmland.</li><li>Without autocomplete search, farmers cannot easily locate their exact village or plot.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Multi-spectral Sentinel-2 Evalscript combines NDVI, NDWI (water), NDBI (built-up), and SCL cloud masking.</li><li>Esri World Imagery + OpenStreetMap + transparency slider let farmers verify every field boundary.</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">Leaflet.js + Photon/Nominatim + Copernicus Sentinel-2 L2A</span>
+                <span class="model-tag gold">10m Resolution • Least-Cloud-Cover Mosaicking</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">Place / BBox Click</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Sentinel-2 L2A Evalscript</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">NDVI + Water + Built-up</text>
+              </svg>
+              <ul class="ppt-list"><li>Uses Sentinel Hub Process API + Statistical API on bands B03, B04, B08, B11, and SCL.</li><li>Photon geocoder provides fast fuzzy prefix autocomplete biased to Tamil Nadu.</li></ul>
+              <code class="code-pill">if (SCL===6 || NDWI>0.02) Blue; else if (NDBI>-0.02 && NDVI<0.24) Gray;</code>
+              <div class="src-links"><a class="src-chip" href="https://dataspace.copernicus.eu/" target="_blank" rel="noopener">↗ Copernicus Data Space</a><a class="src-chip" href="https://leafletjs.com/" target="_blank" rel="noopener">↗ Leaflet.js</a><a class="src-chip" href="https://photon.komoot.io/" target="_blank" rel="noopener">↗ Photon Geocoder (Komoot)</a></div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div class="grid-2">
+            <div class="card">
+              <div style="display:grid; grid-template-columns:1fr; gap:6px; font-size:0.82rem; background:var(--bg-soft); padding:12px; border-radius:12px; border:1px solid var(--border);">
+                <strong style="color:var(--green-dark);">What the Satellite Colors Mean (NDVI + NDWI + NDBI):</strong>
+                <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#148c38;vertical-align:middle;margin-right:6px;"></span><strong>Dark Green:</strong> Dense, very healthy crops</div>
+                <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#73cc47;vertical-align:middle;margin-right:6px;"></span><strong>Light Green:</strong> Growing / moderate crops</div>
+                <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ebc740;vertical-align:middle;margin-right:6px;"></span><strong>Yellow:</strong> Thin crops / harvested / dry land</div>
+                <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#bf8c59;vertical-align:middle;margin-right:6px;"></span><strong>Brown:</strong> Bare / ploughed farmland</div>
+                <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#1f80e0;vertical-align:middle;margin-right:6px;"></span><strong>Blue:</strong> Rivers, lakes &amp; water tanks</div>
+                <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#8c94a1;vertical-align:middle;margin-right:6px;"></span><strong>Gray:</strong> Roads &amp; buildings</div>
+              </div>
+              <label style="display:block; margin-top:12px; font-size:0.84rem; font-weight:700;">Overlay Transparency:</label>
+              <input type="range" id="satOpacity" min="0" max="1" step="0.05" value="0.72"/>
+            </div>
+            <div class="card">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+                <div style="position:relative; flex:1; min-width:200px;">
+                  <input type="text" id="satPlaceSearch" autocomplete="off" placeholder="Search village, town, or lat,lon (e.g. Melur, Pollachi)" style="width:100%; margin:0;"/>
+                  <div id="satSuggestBox" style="display:none; position:absolute; top:100%; left:0; right:0; z-index:1100; background:#fff; border:1px solid var(--border-strong); border-radius:10px; box-shadow:0 10px 24px rgba(15,23,42,0.14); max-height:220px; overflow-y:auto; margin-top:4px;"></div>
+                </div>
+                <button class="btn btn-outline" id="findPlaceBtn">Find Place</button>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                <select id="satDistSelect" style="flex:1; margin:0;"></select>
+                <button class="btn" id="testSentinelBtn">Scan Current Map Area</button>
+              </div>
+              <div id="satMap"></div>
+              <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <span class="tip-pill" id="satScorePill">Search a place or click on map, then click Scan</span>
+                <span id="satStatus" style="font-size:0.8rem; color:var(--muted);"></span>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="water" class="ppt-section">
+    <div class="container">
+      <div class="ppt-deck" data-deck="water">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">09</span>
+            <div>
+              <h2 class="sec-title" data-i18n="s6_t">09. Smart Water Saving & Borewell Salinity (FAO-56)</h2>
+              <p class="sec-sub" data-i18n="s6_s">Stage-wise crop water balance, FAO-29 salinity leaching fraction, and exact borewell pump runtime.</p>
+            </div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">FAO-56 ETc + FAO-29 LR • 3 / 5 / 7.5 HP Pump</span>
+                <h3 class="slide-h3">Smart Water Saving & Borewell Salinity (FAO-56)</h3>
+                <ul class="ppt-list"><li>Adjusts daily water by crop growth stage (Initial, Mid-Season, Late) and soil texture.</li><li>Syncs with live Open-Meteo ET0 and deducts effective rainfall automatically.</li><li>Calculates FAO-29 salinity leaching extra % and exact borewell pump runtime (hrs:mins/acre).</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn jump-live-btn">Try Live Tool (Slide 4) →</button>
+                  <button type="button" class="btn btn-outline next-slide-inline">Next: Problem &amp; Solution</button>
+                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/zone_hills_nilgiris.jpg" alt="Smart Water Saving & Borewell Salinity (FAO-56)"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Fixed daily pump schedules over-water young seedlings and under-water peak flowering crops.</li><li>Salty borewell water (EC > 0.75 dS/m) burns roots if leaching fraction is ignored.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Computes Net Irrigation = (ET0 × Kc_stage - Effective_Rain) × Soil_Factor.</li><li>Applies FAO-29 Leaching Requirement LR and converts Liters/acre into exact pump motor hours.</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">FAO-56 Penman-Monteith ETc + FAO-29 Salinity Leaching</span>
+                <span class="model-tag gold">Standard FAO Irrigation & Drainage Equations</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">Stage + EC + Pump HP</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">FAO-56 + FAO-29 Engine</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Liters/day + Pump Hrs</text>
+              </svg>
+              <ul class="ppt-list"><li>Supports Drip (90% eff), Sprinkler (75% eff), and Flood (50% eff) comparisons.</li><li>Pump flow rates calibrated for 3 HP (16k L/hr), 5 HP (25k L/hr), and 7.5 HP (36k L/hr).</li></ul>
+              <code class="code-pill">Gross_Liters = ((ET0 * Kc - EffRain) * 4047 / (1 - LR)) / Eff</code>
+              <div class="src-links"><a class="src-chip" href="https://www.fao.org/3/X0490E/x0490e00.htm" target="_blank" rel="noopener">↗ FAO-56 Evapotranspiration</a><a class="src-chip" href="https://www.fao.org/3/T0234E/T0234E00.htm" target="_blank" rel="noopener">↗ FAO-29 Water Quality</a></div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div class="card">
+            <span class="model-tag" data-i18n="p_tag">FAO-56 Daily Water &amp; Pump Calculator</span>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label style="font-size:0.75rem; font-weight:700;">Irrigation Method</label>
+                <select id="irrMethod" style="margin:2px 0 0;">
+                  <option value="drip">Drip Irrigation (90% eff.)</option>
+                  <option value="sprinkler">Sprinkler (75% eff.)</option>
+                  <option value="flood">Open Flood (50% eff.)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700;">Crop Growth Stage</label>
+                <select id="waterStage" style="margin:2px 0 0;">
+                  <option value="ini">Initial Stage (Kc_ini)</option>
+                  <option value="mid" selected>Mid-Season Peak (Kc_mid)</option>
+                  <option value="late">Late / Maturity (Kc_end)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700;">Soil Texture</label>
+                <select id="waterSoilType" style="margin:2px 0 0;">
+                  <option value="sandy">Sandy / Red Loam</option>
+                  <option value="loam" selected>Medium Loam</option>
+                  <option value="clay">Black Clay</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.75rem; font-weight:700;">Borewell Pump (HP)</label>
+                <select id="pumpHp" style="margin:2px 0 0;">
+                  <option value="3">3 HP (16,000 L/hr)</option>
+                  <option value="5" selected>5 HP (25,000 L/hr)</option>
+                  <option value="7.5">7.5 HP (36,000 L/hr)</option>
+                </select>
+              </div>
+            </div>
+            <label style="font-size:0.75rem; font-weight:700; display:block; margin-top:8px;">Borewell Water Salinity EC (dS/m, normal &lt; 0.75):</label>
+            <input type="number" id="waterEc" value="0.65" step="0.1" min="0.1" max="5.0" style="margin:2px 0 10px;"/>
+            <div id="waterOutput" class="full-out"></div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="references" class="ppt-section alt">
+    <div class="container">
+      <h2 class="sec-title" data-i18n="ref_t">All Open-Source Models, APIs &amp; Reference Links</h2>
+      <p class="sec-sub" data-i18n="ref_s">Complete directory of every dataset, machine learning model, satellite feed, and agronomy standard powering Cenmark Farming OS.</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="model-tag">AI, ML &amp; Vision Datasets</span>
+          <h3>Disease &amp; Advisory Engines</h3>
+          <ul class="ppt-list">
+            <li><a href="https://github.com/spMohanty/PlantVillage-Dataset" target="_blank" rel="noopener">PlantVillage Dataset (GitHub)</a> — 54k+ leaf disease reference images</li>
+            <li><a href="https://ai.google.dev/" target="_blank" rel="noopener">Google Gemini API</a> — Vision diagnosis &amp; bilingual Farm Doctor</li>
+            <li><a href="https://ppqs.gov.in/" target="_blank" rel="noopener">CIB&amp;RC India</a> — Safe registered pesticide guidelines</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="model-tag gold">Live APIs &amp; Market Feeds</span>
+          <h3>Weather, News &amp; Mandi</h3>
+          <ul class="ppt-list">
+            <li><a href="https://data.gov.in/" target="_blank" rel="noopener">data.gov.in Agmarknet API</a> — Real Tamil Nadu mandi modal prices</li>
+            <li><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo API</a> — Live 3-day forecast &amp; FAO ET0</li>
+            <li><a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener">NASA POWER</a> — Agroclimatology &amp; solar irradiance</li>
+            <li><a href="https://news.google.com/" target="_blank" rel="noopener">Google News RSS</a> — TNAU, ICAR &amp; global agri news</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="model-tag">Satellite, Maps &amp; Agronomy</span>
+          <h3>Geospatial &amp; Soil Standards</h3>
+          <ul class="ppt-list">
+            <li><a href="https://dataspace.copernicus.eu/" target="_blank" rel="noopener">Copernicus Sentinel-2 L2A</a> — 10m NDVI, NDWI, NDBI &amp; SCL</li>
+            <li><a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet.js</a> &amp; <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> / <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener">Nominatim</a> — Smart map search</li>
+            <li><a href="https://soilgrids.org/" target="_blank" rel="noopener">ISRIC SoilGrids</a> &amp; <a href="https://agritech.tnau.ac.in/" target="_blank" rel="noopener">TNAU</a> — 38-district soil profiles &amp; ICAR STCR</li>
+            <li><a href="https://www.fao.org/3/X0490E/x0490e00.htm" target="_blank" rel="noopener">FAO-56</a> &amp; <a href="https://www.fao.org/3/T0234E/T0234E00.htm" target="_blank" rel="noopener">FAO-29</a> — Crop water &amp; salinity leaching</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -1367,7 +2184,36 @@
     document.getElementById("langBtn").onclick = () => {
       lang = lang === "en" ? "ta" : "en";
       applyLang();
-      renderSoil();
+      // PPT 4-Slide Presentation Deck Controller + Mobile Landscape Dismiss
+    document.getElementById("dismissLandscapeBtn").onclick = () => {
+      document.getElementById("landscapeGate").classList.add("dismissed");
+    };
+    document.querySelectorAll(".ppt-deck").forEach(deck => {
+      const tabs = [...deck.querySelectorAll(".slide-tab")];
+      const slides = [...deck.querySelectorAll(".ppt-slide")];
+      const bar = deck.querySelector(".ppt-progress-bar");
+      const counter = deck.querySelector(".slide-counter");
+      let cur = 0;
+      function go(idx) {
+        cur = (idx + slides.length) % slides.length;
+        tabs.forEach((t, i) => t.classList.toggle("active", i === cur));
+        slides.forEach((s, i) => s.classList.toggle("active", i === cur));
+        bar.style.width = ((cur + 1) * 25) + "%";
+        counter.textContent = (cur + 1) + " / " + slides.length;
+        if (deck.dataset.deck === "satellite" && cur === 3 && typeof satMap !== "undefined") {
+          setTimeout(() => satMap.invalidateSize(), 120);
+        }
+      }
+      tabs.forEach(t => t.onclick = () => go(+t.dataset.slide));
+      deck.querySelector(".prev-slide").onclick = () => go(cur - 1);
+      deck.querySelector(".next-slide").onclick = () => go(cur + 1);
+      const jl = deck.querySelector(".jump-live-btn");
+      if (jl) jl.onclick = () => go(3);
+      const ns = deck.querySelector(".next-slide-inline");
+      if (ns) ns.onclick = () => go(1);
+    });
+
+    renderSoil();
       renderCrop(false);
       renderWater();
       if (window._lastDaily) renderWeather(window._lastDaily);
