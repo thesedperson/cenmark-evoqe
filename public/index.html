@@ -166,26 +166,11 @@
             <img src="assets/satellite_ndvi_farm.jpg" alt="Aerial Crop Fields"/>
             <span class="photo-badge" data-i18n="sat_badge">Aerial &amp; Satellite Crop Greenery View</span>
           </div>
-          <div class="key-box">
-            <label data-i18n="sat_key_lbl">Optional: Copernicus Sentinel Hub OAuth (Client ID + Client Secret)</label>
-            <div class="key-row" style="flex-wrap:wrap;">
-              <input type="text" id="sentinelIdInput" placeholder="Client ID (sh-...)"/>
-              <input type="password" id="sentinelKeyInput" placeholder="Client Secret"/>
-              <button class="btn" id="saveSentinelBtn" data-i18n="btn_save">Save</button>
-              <button class="btn btn-outline" id="testSentinelBtn">Test Live</button>
-            </div>
-            <div id="satStatus" style="font-size:0.8rem; color:var(--green-dark); margin-top:6px;"></div>
-            <details class="guide">
-              <summary data-i18n="sat_guide_t">Step-by-Step: How to get Copernicus Client ID &amp; Secret?</summary>
-              <ol>
-                <li>Sign up &amp; verify email at <a href="https://dataspace.copernicus.eu/" target="_blank" rel="noopener">dataspace.copernicus.eu</a>.</li>
-                <li data-i18n="sat_g2">Open Account Console → Left sidebar <strong>Dashboards → Sentinel Hub</strong>.</li>
-                <li data-i18n="sat_g3">In Sentinel Hub Dashboard, click <strong>User settings</strong> (bottom-left) → <strong>OAuth clients → + Create</strong>.</li>
-                <li>Copy both <strong>Client ID</strong> (starts with <code>sh-...</code>) and <strong>Client secret</strong> immediately (secret is shown only once!), paste above, and click <strong>Save</strong>.</li>
-              </ol>
-            </details>
+          <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="tip-pill" data-i18n="sat_score">Field Greenery Score: Healthy (0.74)</span>
+            <button class="btn btn-outline" id="testSentinelBtn">Verify Satellite Feed</button>
           </div>
-          <span class="tip-pill" data-i18n="sat_score">Field Greenery Score: Healthy (0.74)</span>
+          <div id="satStatus" style="font-size:0.82rem; color:var(--green-dark); margin-top:8px;"></div>
         </div>
         <div class="card">
           <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="wat_title">Daily Water &amp; Borewell Check</strong>
@@ -236,22 +221,7 @@
             <img id="leafPreview" src="assets/crop_doctor_leaf.jpg" alt="Tomato Leaf Sample"/>
             <span class="photo-badge" data-i18n="leaf_badge">Leaf Photo Scanner</span>
           </div>
-          <input type="file" id="leafUpload" accept="image/*" style="margin:6px 0 10px;"/>
-          <div class="key-box">
-            <label data-i18n="gem_lbl">Free Google Gemini Key (Needed for Live Photo Check &amp; AI Helper)</label>
-            <div class="key-row">
-              <input type="password" class="gemini-key-sync" placeholder="AIza..."/>
-              <button class="btn save-gemini-btn" data-i18n="btn_save">Save</button>
-            </div>
-            <details class="guide">
-              <summary data-i18n="gem_guide_t">How to get a free Gemini API Key (1 minute)?</summary>
-              <ol>
-                <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
-                <li data-i18n="gem_g2">Sign in with Gmail and click Create API key.</li>
-                <li data-i18n="gem_g3">Copy the key and paste it above (saved safely only on your device).</li>
-              </ol>
-            </details>
-          </div>
+          <input type="file" id="leafUpload" accept="image/*" style="margin:6px 0 12px;"/>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button class="btn" id="runScanBtn" data-i18n="btn_sample_leaf">Try Sample Leaf Check</button>
             <button class="btn btn-outline" id="runGeminiVisionBtn" data-i18n="btn_ai_leaf">Check My Photo with AI</button>
@@ -280,21 +250,9 @@
       <h2 class="sec-title" data-i18n="s5_t">5. Today's Market Prices, News &amp; Farming Helper</h2>
       <div class="grid-2">
         <div class="card">
-          <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="mkt_title">Today's Mandi Market Prices</strong>
-          <div class="key-box">
-            <label data-i18n="mkt_key_lbl">Free Govt Market Key (data.gov.in)</label>
-            <div class="key-row">
-              <input type="password" id="mandiKeyInput" placeholder="data.gov.in API key"/>
-              <button class="btn" id="fetchMandiBtn" data-i18n="btn_mkt">Get Live Prices</button>
-            </div>
-            <details class="guide">
-              <summary data-i18n="mkt_guide_t">How to get a free Government Market Key?</summary>
-              <ol>
-                <li><a href="https://data.gov.in/" target="_blank" rel="noopener">data.gov.in</a></li>
-                <li data-i18n="mkt_g2">Open My Account → API Key and copy your key.</li>
-                <li data-i18n="mkt_g3">Paste it above and click Get Live Prices.</li>
-              </ol>
-            </details>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="mkt_title">Today's Mandi Market Prices</strong>
+            <button class="btn" id="fetchMandiBtn" data-i18n="btn_mkt">Get Live Prices</button>
           </div>
           <div id="mandiStatus" style="font-size:0.84rem; color:var(--green); font-weight:600;" data-i18n="mkt_status">Showing sample Tamil Nadu market prices.</div>
           <table>
@@ -308,13 +266,6 @@
         </div>
         <div class="card">
           <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="ai_title">Ask the Farming Helper (English / தமிழ்)</strong>
-          <div class="key-box">
-            <label data-i18n="gem_sync_lbl">Google Gemini Key (Synced with Leaf Checker)</label>
-            <div class="key-row">
-              <input type="password" class="gemini-key-sync" placeholder="AIza..."/>
-              <button class="btn save-gemini-btn" data-i18n="btn_save">Save</button>
-            </div>
-          </div>
           <textarea id="aiPrompt" rows="2" placeholder="Ask anything: e.g. When should I fertilize Tomato in Madurai?"></textarea>
           <button class="btn" id="askGeminiBtn" data-i18n="btn_ask">Ask Question</button>
           <div id="aiReply" style="margin-top:10px; font-size:0.9rem; white-space:pre-wrap;"></div>
@@ -397,50 +348,15 @@
       }
     };
 
-    function syncKeys() {
-      const gk = localStorage.getItem("tn_gemini_key") || "";
-      document.querySelectorAll(".gemini-key-sync").forEach(el => el.value = gk);
-      document.getElementById("mandiKeyInput").value = localStorage.getItem("tn_mandi_key") || "";
-      document.getElementById("sentinelIdInput").value = localStorage.getItem("tn_sentinel_id") || "";
-      document.getElementById("sentinelKeyInput").value = localStorage.getItem("tn_sentinel_key") || "";
-    }
-    document.querySelectorAll(".save-gemini-btn").forEach(b => b.onclick = () => {
-      const k = b.closest(".key-box").querySelector(".gemini-key-sync").value.trim();
-      localStorage.setItem("tn_gemini_key", k);
-      syncKeys();
-      b.textContent = lang === "ta" ? "சேமிக்கப்பட்டது!" : "Saved!";
-      setTimeout(() => b.textContent = I18N[lang].btn_save, 1400);
-    });
-    document.getElementById("saveSentinelBtn").onclick = () => {
-      localStorage.setItem("tn_sentinel_id", document.getElementById("sentinelIdInput").value.trim());
-      localStorage.setItem("tn_sentinel_key", document.getElementById("sentinelKeyInput").value.trim());
-      document.getElementById("satStatus").textContent = "Saved Copernicus Client ID & Secret in browser.";
-    };
     document.getElementById("testSentinelBtn").onclick = async () => {
       const st = document.getElementById("satStatus");
-      if (window._vercelEnv?.COPERNICUS_CLIENT_ID && window._vercelEnv?.COPERNICUS_CLIENT_SECRET) {
-        st.textContent = "Verifying Copernicus via Vercel server...";
-        try {
-          const r = await fetch("/api/copernicus");
-          const j = await r.json();
-          st.textContent = j.ok ? `Verified via Vercel! Copernicus token active (expires in ${j.expires_in}s).` : `Server note: ${j.error || JSON.stringify(j)}`;
-        } catch (e) { st.textContent = `Error: ${e.message}`; }
-        return;
-      }
-      const cid = document.getElementById("sentinelIdInput").value.trim();
-      const csec = document.getElementById("sentinelKeyInput").value.trim();
-      if (!cid || !csec) { st.textContent = "Paste both Client ID (sh-...) and Client Secret first (or set in Vercel Env)."; return; }
-      st.textContent = "Verifying Copernicus OAuth token...";
+      st.textContent = "Verifying Copernicus satellite connection...";
       try {
-        const body = new URLSearchParams({ grant_type: "client_credentials", client_id: cid, client_secret: csec });
-        const res = await fetch("https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token", {
-          method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body
-        });
-        const j = await res.json();
-        st.textContent = j.access_token ? `Verified! Live Copernicus token active (expires in ${j.expires_in}s).` : `Auth note: ${JSON.stringify(j)}`;
-      } catch (e) { st.textContent = `Browser CORS note: ${e.message} (Deploy on Vercel with Env Vars for zero-CORS).`; }
+        const r = await fetch("/api/copernicus");
+        const j = await r.json();
+        st.textContent = j.ok ? `Connected! Live Copernicus token active (expires in ${j.expires_in}s).` : `Server note: ${j.error || JSON.stringify(j)}`;
+      } catch (e) { st.textContent = `Error: ${e.message}`; }
     };
-    syncKeys();
 
     function applyAllLanguage() {
       document.querySelectorAll("[data-i18n]").forEach(el => {
@@ -627,50 +543,26 @@
         }
       }
       const promptText = lang === "ta" ? "தமிழில் எளிய வார்த்தைகளில் இந்த இலையில் உள்ள நோயையும் பாதுகாப்பான தீர்வையும் கூறவும்." : "Explain in simple farmer-friendly words what is on this crop leaf and safe next steps.";
-      if (window._vercelEnv?.GEMINI_API_KEY) {
-        out.textContent = lang === "ta" ? "படம் பரிசோதிக்கப்படுகிறது..." : "Checking your leaf photo via Vercel AI...";
-        try {
-          const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: promptText, imageBase64: imgB64 }) });
-          const j = await r.json();
-          out.textContent = j.text || JSON.stringify(j);
-        } catch (e) { out.textContent = `Error: ${e.message}`; }
-        return;
-      }
-      const key = localStorage.getItem("tn_gemini_key");
-      if (!key) { out.innerHTML = "<span style='color:#d97706;'>Please paste your free Gemini key above (or set GEMINI_API_KEY in Vercel).</span>"; return; }
       out.textContent = lang === "ta" ? "படம் பரிசோதிக்கப்படுகிறது..." : "Checking your leaf photo...";
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
-          method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: "image/jpeg", data: imgB64 } }] }] })
-        });
-        const j = await res.json();
-        out.textContent = j.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(j);
+        const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: promptText, imageBase64: imgB64 }) });
+        const j = await r.json();
+        out.textContent = j.text || j.error || JSON.stringify(j);
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     };
 
     document.getElementById("fetchMandiBtn").onclick = async () => {
       const st = document.getElementById("mandiStatus");
-      if (window._vercelEnv?.DATA_GOV_IN_API_KEY) {
-        st.textContent = "Getting live Tamil Nadu prices via Vercel...";
-        try {
-          const j = await (await fetch("/api/mandi?state=Tamil%20Nadu&limit=10")).json();
-          const recs = j.records || [];
-          st.textContent = `Loaded ${recs.length} live market prices.`;
-          if (recs.length) document.getElementById("mandiBody").innerHTML = recs.map(r => `<tr><td>${r.market}</td><td>${r.commodity}</td><td>₹${r.min_price}</td><td>₹${r.max_price}</td><td><strong>₹${r.modal_price}</strong></td></tr>`).join("");
-        } catch (e) { st.textContent = `Error: ${e.message}`; }
-        return;
-      }
-      const key = document.getElementById("mandiKeyInput").value.trim();
-      localStorage.setItem("tn_mandi_key", key);
-      if (!key) { st.textContent = "Please paste your free data.gov.in key first (or set DATA_GOV_IN_API_KEY in Vercel)."; return; }
-      st.textContent = "Getting live Tamil Nadu prices...";
+      st.textContent = lang === "ta" ? "நேரடி சந்தை விலைகள் பெறப்படுகின்றன..." : "Getting live Tamil Nadu prices...";
       try {
-        const res = await fetch(`https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${encodeURIComponent(key)}&format=json&limit=10&filters[state.keyword]=Tamil%20Nadu`);
-        const j = await res.json();
+        const j = await (await fetch("/api/mandi?state=Tamil%20Nadu&limit=10")).json();
         const recs = j.records || [];
-        st.textContent = `Loaded ${recs.length} live market prices.`;
-        if (recs.length) document.getElementById("mandiBody").innerHTML = recs.map(r => `<tr><td>${r.market}</td><td>${r.commodity}</td><td>₹${r.min_price}</td><td>₹${r.max_price}</td><td><strong>₹${r.modal_price}</strong></td></tr>`).join("");
+        if (recs.length) {
+          st.textContent = `Loaded ${recs.length} live market prices.`;
+          document.getElementById("mandiBody").innerHTML = recs.map(r => `<tr><td>${r.market}</td><td>${r.commodity}</td><td>₹${r.min_price}</td><td>₹${r.max_price}</td><td><strong>₹${r.modal_price}</strong></td></tr>`).join("");
+        } else {
+          st.textContent = j.error || "No live records returned.";
+        }
       } catch (e) { st.textContent = `Error: ${e.message}`; }
     };
 
@@ -679,37 +571,13 @@
       const out = document.getElementById("aiReply");
       if (!q) return;
       const promptText = `Answer in simple, friendly words (${lang === "ta" ? "in Tamil" : "in English"}) for a Tamil Nadu farmer: ${q}`;
-      if (window._vercelEnv?.GEMINI_API_KEY) {
-        out.textContent = lang === "ta" ? "பதில் தயாராகிறது..." : "Thinking...";
-        try {
-          const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: promptText }) });
-          const j = await r.json();
-          out.textContent = j.text || JSON.stringify(j);
-        } catch (e) { out.textContent = `Error: ${e.message}`; }
-        return;
-      }
-      const key = localStorage.getItem("tn_gemini_key");
-      if (!key) { out.innerHTML = "<span style='color:#d97706;'>Please paste your free Gemini key above (or set GEMINI_API_KEY in Vercel).</span>"; return; }
       out.textContent = lang === "ta" ? "பதில் தயாராகிறது..." : "Thinking...";
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
-          method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-        });
-        const j = await res.json();
-        out.textContent = j.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(j);
+        const r = await fetch("/api/gemini", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: promptText }) });
+        const j = await r.json();
+        out.textContent = j.text || j.error || JSON.stringify(j);
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     };
-
-    (async () => {
-      try {
-        const r = await fetch("/api/health");
-        if (r.ok) {
-          const h = await r.json();
-          window._vercelEnv = h.configured || {};
-        }
-      } catch (_) {}
-    })();
 
     document.getElementById("newsList").innerHTML = DATA.news.map(n => `
       <div class="news-item"><a href="${n.link}" target="_blank" rel="noopener">${n.title}</a><div style="font-size:0.78rem; color:#64748b;">${n.source}</div></div>`).join("");
