@@ -9,7 +9,7 @@ function fetchJson(url) {
           "User-Agent": "Mozilla/5.0 (compatible; CenmarkFarmingOS/1.0)",
           Accept: "application/json",
         },
-        timeout: 12000,
+        timeout: 8000,
       },
       (resp) => {
         let body = "";
@@ -23,9 +23,7 @@ function fetchJson(url) {
         });
       }
     );
-    req.on("timeout", () => {
-      req.destroy(new Error("data.gov.in request timed out"));
-    });
+    req.on("timeout", () => req.destroy(new Error("data.gov.in request timed out")));
     req.on("error", reject);
   });
 }
@@ -37,16 +35,19 @@ export default async function handler(req, res) {
   }
 
   const state = (req.query && req.query.state) || "Tamil Nadu";
-  const limit = (req.query && req.query.limit) || "10";
+  const district = (req.query && req.query.district) || "";
+  const commodity = (req.query && req.query.commodity) || "";
+  const limit = (req.query && req.query.limit) || "50";
+
+  let url = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${encodeURIComponent(key)}&format=json&limit=${encodeURIComponent(limit)}&filters%5Bstate.keyword%5D=${encodeURIComponent(state)}`;
+  if (district) url += `&filters%5Bdistrict%5D=${encodeURIComponent(district)}`;
+  if (commodity) url += `&filters%5Bcommodity%5D=${encodeURIComponent(commodity)}`;
+
   try {
-    const tnUrl = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${encodeURIComponent(key)}&format=json&limit=${encodeURIComponent(limit)}&filters%5Bstate.keyword%5D=${encodeURIComponent(state)}`;
-    let out = await fetchJson(tnUrl);
-    if (!out.data?.records?.length) {
-      const allUrl = `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=${encodeURIComponent(key)}&format=json&limit=${encodeURIComponent(limit)}`;
-      out = await fetchJson(allUrl);
-    }
-    res.status(out.status).json(out.data);
+    const out = await fetchJson(url);
+    return res.status(out.status).json(out.data);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // NIC India blocks US datacenter IPs; return direct CORS-enabled URL for user's browser in India
+    return res.status(200).json({ browserDirectUrl: url, serverNote: err.message });
   }
 }

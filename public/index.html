@@ -176,11 +176,21 @@
             <img id="satImg" src="assets/satellite_ndvi_farm.jpg" alt="Aerial Crop Fields"/>
             <span class="photo-badge" id="satBadge" data-i18n="sat_badge">Aerial &amp; Satellite Crop Greenery View</span>
           </div>
-          <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <span class="tip-pill" id="satScorePill" data-i18n="sat_score">Field Greenery Score: Healthy (0.74)</span>
-            <button class="btn" id="testSentinelBtn">Get Live Satellite View</button>
+          <label for="satDistSelect" style="display:block; margin-top:12px; font-weight:700; font-size:0.86rem;" data-i18n="sat_pick_dist">Select District for Satellite Map:</label>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+            <select id="satDistSelect" style="flex:1; margin:0;"></select>
+            <button class="btn" id="testSentinelBtn" data-i18n="btn_sat">Get Live Satellite View</button>
           </div>
-          <div id="satStatus" style="font-size:0.84rem; color:var(--green-dark); margin-top:8px;"></div>
+          <div style="margin-top:10px;">
+            <span class="tip-pill" id="satScorePill" data-i18n="sat_score">Field Greenery Score: Select district &amp; click Get Live Satellite View</span>
+          </div>
+          <div id="satStatus" style="font-size:0.82rem; color:var(--green-dark); margin-top:6px;"></div>
+          <div style="margin-top:10px; display:grid; grid-template-columns:repeat(2,1fr); gap:6px; font-size:0.78rem; background:var(--bg-soft); padding:10px; border-radius:10px; border:1px solid var(--border);">
+            <div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#148c38;vertical-align:middle;margin-right:5px;"></span><strong data-i18n="col_dg">Dark Green:</strong> <span data-i18n="col_dg_d">Dense, healthy crops</span></div>
+            <div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#73cc47;vertical-align:middle;margin-right:5px;"></span><strong data-i18n="col_lg">Light Green:</strong> <span data-i18n="col_lg_d">Growing / moderate crops</span></div>
+            <div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#ebc740;vertical-align:middle;margin-right:5px;"></span><strong data-i18n="col_yl">Yellow:</strong> <span data-i18n="col_yl_d">Thin crops / dry land</span></div>
+            <div><span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#bf8c59;vertical-align:middle;margin-right:5px;"></span><strong data-i18n="col_br">Brown:</strong> <span data-i18n="col_br_d">Bare soil / roads / water</span></div>
+          </div>
         </div>
         <div class="card">
           <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="wat_title">Daily Water &amp; Borewell Check</strong>
@@ -260,19 +270,35 @@
       <h2 class="sec-title" data-i18n="s5_t">5. Today's Market Prices, News &amp; Farming Helper</h2>
       <div class="grid-2">
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="mkt_title">Today's Mandi Market Prices</strong>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <strong style="font-size:1.05rem; color:var(--green-dark);" data-i18n="mkt_title">Today's Live Mandi Market Prices</strong>
             <button class="btn" id="fetchMandiBtn" data-i18n="btn_mkt">Get Live Prices</button>
           </div>
-          <div id="mandiStatus" style="font-size:0.84rem; color:var(--green); font-weight:600;" data-i18n="mkt_status">Showing sample Tamil Nadu market prices.</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; margin-bottom:10px;">
+            <select id="mandiDistSelect" style="margin:0;"><option value="">All Tamil Nadu</option></select>
+            <select id="mandiCropSelect" style="margin:0;">
+              <option value="">All Vegetables / Crops</option>
+              <option value="Tomato">Tomato</option>
+              <option value="Onion">Onion</option>
+              <option value="Green Chilli">Green Chilli</option>
+              <option value="Brinjal">Brinjal</option>
+              <option value="Bhindi(Ladies Finger)">Bhindi (Okra)</option>
+              <option value="Banana">Banana</option>
+              <option value="Coconut">Coconut</option>
+              <option value="Turmeric">Turmeric</option>
+              <option value="Potato">Potato</option>
+            </select>
+            <select id="mandiSortSelect" style="margin:0;">
+              <option value="modal_desc">Sort: Highest Price</option>
+              <option value="modal_asc">Sort: Lowest Price</option>
+              <option value="market_asc">Sort: Market A–Z</option>
+            </select>
+          </div>
+          <div id="mandiStatus" style="font-size:0.84rem; color:var(--green); font-weight:600;" data-i18n="mkt_status">Select district &amp; vegetable, then click Get Live Prices (real govt data only).</div>
           <table>
-            <thead><tr><th data-i18n="th_mkt">Market</th><th data-i18n="th_crop">Crop</th><th data-i18n="th_min">Min</th><th data-i18n="th_max">Max</th><th data-i18n="th_avg">Average (₹/100 kg)</th></tr></thead>
+            <thead><tr><th data-i18n="th_mkt">Market (District)</th><th data-i18n="th_crop">Vegetable / Crop</th><th data-i18n="th_min">Min</th><th data-i18n="th_max">Max</th><th data-i18n="th_avg">Average (₹/100 kg)</th></tr></thead>
             <tbody id="mandiBody">
-              <tr><td>Madurai</td><td>Tomato</td><td>₹1,800</td><td>₹2,600</td><td><strong>₹2,200</strong></td></tr>
-              <tr><td>Oddanchatram</td><td>Green Chilli</td><td>₹2,500</td><td>₹3,400</td><td><strong>₹2,950</strong></td></tr>
-              <tr><td>Trichy</td><td>Small Onion</td><td>₹3,200</td><td>₹4,100</td><td><strong>₹3,700</strong></td></tr>
-              <tr><td>Theni</td><td>Banana</td><td>₹1,200</td><td>₹1,800</td><td><strong>₹1,500</strong></td></tr>
-              <tr><td>Erode</td><td>Turmeric</td><td>₹11,000</td><td>₹13,500</td><td><strong>₹12,200</strong></td></tr>
+              <tr><td colspan="5" style="text-align:center; color:var(--muted); padding:20px;">Click <strong>Get Live Prices</strong> to load real Agmarknet market prices.</td></tr>
             </tbody>
           </table>
           <div style="margin-top:14px; background:var(--bg-soft); border:1.5px solid var(--border); border-radius:12px; padding:12px; font-size:0.84rem; color:var(--muted);" data-i18n="mkt_guide_note">
@@ -364,7 +390,8 @@
     };
 
     document.getElementById("testSentinelBtn").onclick = async () => {
-      const d = DATA.districts.find(x => x.district_id === distSelect.value) || DATA.districts[0];
+      const satDistId = document.getElementById("satDistSelect").value || distSelect.value;
+      const d = DATA.districts.find(x => x.district_id === satDistId) || DATA.districts[0];
       const st = document.getElementById("satStatus");
       const pill = document.getElementById("satScorePill");
       st.textContent = lang === "ta"
@@ -421,11 +448,21 @@
     }
 
     const distSelect = document.getElementById("distSelect");
+    const satDistSelect = document.getElementById("satDistSelect");
+    const mandiDistSelect = document.getElementById("mandiDistSelect");
     DATA.districts.forEach(d => {
       const o = document.createElement("option");
       o.value = d.district_id; o.textContent = `${d.name_en} (${d.name_ta})`;
       if (d.district_id === "madurai") o.selected = true;
       distSelect.appendChild(o);
+
+      const o2 = o.cloneNode(true);
+      if (d.district_id === "madurai") o2.selected = true;
+      satDistSelect.appendChild(o2);
+
+      const o3 = document.createElement("option");
+      o3.value = d.name_en; o3.textContent = `${d.name_en} (${d.name_ta})`;
+      mandiDistSelect.appendChild(o3);
     });
     function renderDistrict() {
       const d = DATA.districts.find(x => x.district_id === distSelect.value) || DATA.districts[0];
@@ -582,18 +619,41 @@
       } catch (e) { out.textContent = `Error: ${e.message}`; }
     };
 
+    let _mandiRecords = [];
+    function renderMandiTable() {
+      const tbody = document.getElementById("mandiBody");
+      const sortMode = document.getElementById("mandiSortSelect").value;
+      const rows = [..._mandiRecords];
+      if (sortMode === "modal_desc") rows.sort((a, b) => (+b.modal_price || 0) - (+a.modal_price || 0));
+      else if (sortMode === "modal_asc") rows.sort((a, b) => (+a.modal_price || 0) - (+b.modal_price || 0));
+      else rows.sort((a, b) => String(a.market || "").localeCompare(String(b.market || "")));
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:18px;">No live records matched this filter today. Try "All Tamil Nadu" or another vegetable.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.slice(0, 20).map(r => `<tr><td>${r.market} <span style="color:var(--muted);font-size:0.78rem;">(${r.district})</span></td><td>${r.commodity}</td><td>₹${r.min_price}</td><td>₹${r.max_price}</td><td><strong>₹${r.modal_price}</strong></td></tr>`).join("");
+    }
+    document.getElementById("mandiSortSelect").onchange = () => { if (_mandiRecords.length) renderMandiTable(); };
+
     document.getElementById("fetchMandiBtn").onclick = async () => {
       const st = document.getElementById("mandiStatus");
+      const dist = document.getElementById("mandiDistSelect").value;
+      const crop = document.getElementById("mandiCropSelect").value;
       st.textContent = lang === "ta" ? "நேரடி சந்தை விலைகள் பெறப்படுகின்றன..." : "Getting live Tamil Nadu prices...";
       try {
-        const j = await (await fetch("/api/mandi?state=Tamil%20Nadu&limit=10")).json();
-        const recs = j.records || [];
-        if (recs.length) {
-          st.textContent = `Loaded ${recs.length} live market prices.`;
-          document.getElementById("mandiBody").innerHTML = recs.map(r => `<tr><td>${r.market}</td><td>${r.commodity}</td><td>₹${r.min_price}</td><td>₹${r.max_price}</td><td><strong>₹${r.modal_price}</strong></td></tr>`).join("");
-        } else {
-          st.textContent = j.error || "No live records returned.";
+        let q = `/api/mandi?state=Tamil%20Nadu&limit=50`;
+        if (dist) q += `&district=${encodeURIComponent(dist)}`;
+        if (crop) q += `&commodity=${encodeURIComponent(crop)}`;
+        let j = await (await fetch(q)).json();
+        if (j.browserDirectUrl) {
+          j = await (await fetch(j.browserDirectUrl)).json();
         }
+        _mandiRecords = j.records || [];
+        st.textContent = _mandiRecords.length
+          ? `Loaded ${_mandiRecords.length} live Agmarknet records.`
+          : (j.error || "0 records returned for this district/vegetable today.");
+        renderMandiTable();
       } catch (e) { st.textContent = `Error: ${e.message}`; }
     };
 
