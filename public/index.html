@@ -457,7 +457,10 @@
         <div class="card">
           <span class="model-tag" data-i18n="p_tag">Search Place Like Google Maps &amp; Scan</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
-            <input type="text" id="satPlaceSearch" placeholder="Search village, town, or farm (e.g. Melur, Pollachi, Oddanchatram)" style="flex:1; margin:0;"/>
+            <div style="position:relative; flex:1; min-width:220px;">
+              <input type="text" id="satPlaceSearch" autocomplete="off" placeholder="Search any village, town, address, or lat,lon (e.g. Melur, Pollachi, 10.02, 78.34)" style="width:100%; margin:0;"/>
+              <div id="satSuggestBox" style="display:none; position:absolute; top:100%; left:0; right:0; z-index:1100; background:#fff; border:1px solid var(--border-strong); border-radius:10px; box-shadow:0 10px 24px rgba(15,23,42,0.14); max-height:220px; overflow-y:auto; margin-top:4px;"></div>
+            </div>
             <button class="btn btn-outline" id="findPlaceBtn">Find Place</button>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
@@ -832,33 +835,99 @@
     L.control.layers({ "Aerial Satellite (Zoomable)": esriSat, "Streets & Villages (OSM)": osmLayer }).addTo(satMap);
     let ndviOverlay = null;
     let areaRect = null;
+    let placeMarker = null;
 
     satDist.onchange = () => {
       const d = DATA.districts.find(x => x.district_id === satDist.value);
       if (d) satMap.setView([d.lat, d.lon], 13);
     };
+    function selectSatLocation(lat, lon, label) {
+      satMap.setView([lat, lon], 14);
+      const delta = 0.012;
+      const b = [[lat - delta, lon - delta], [lat + delta, lon + delta]];
+      if (areaRect) satMap.removeLayer(areaRect);
+      if (placeMarker) satMap.removeLayer(placeMarker);
+      areaRect = L.rectangle(b, { color: "#16a34a", weight: 2, fillOpacity: 0.08 }).addTo(satMap);
+      placeMarker = L.marker([lat, lon]).addTo(satMap).bindPopup(label).openPopup();
+      window._customBounds = [lon - delta, lat - delta, lon + delta, lat + delta];
+      document.getElementById("satScorePill").textContent = `${label.split(",")[0]} — Click Scan Current Map Area`;
+      document.getElementById("satStatus").textContent = `Moved map to ${label}.`;
+      document.getElementById("satSuggestBox").style.display = "none";
+    }
+    async function queryPlaceSuggestions(q) {
+      const coordMatch = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+      if (coordMatch) {
+        const lat = parseFloat(coordMatch[1]), lon = parseFloat(coordMatch[2]);
+        if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+          return [{ lat, lon, title: `Coordinates (${lat.toFixed(4)}, ${lon.toFixed(4)})`, sub: "Direct GPS Pin" }];
+        }
+      }
+      let out = [];
+      try {
+        const pr = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=10.8&lon=78.7`);
+        const pj = await pr.json();
+        out = (pj.features || []).map(f => {
+          const p = f.properties || {};
+          const [lon, lat] = f.geometry.coordinates;
+          const title = p.name || p.city || p.county || q;
+          const sub = [p.county || p.city, p.state, p.country].filter(Boolean).join(", ");
+          return { lat, lon, title, sub };
+        });
+      } catch (_) {}
+      if (!out.length) {
+        try {
+          const nr = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`);
+          const na = await nr.json();
+          out = (na || []).map(x => {
+            const parts = String(x.display_name || "").split(",");
+            return { lat: parseFloat(x.lat), lon: parseFloat(x.lon), title: parts[0], sub: parts.slice(1, 4).join(",").trim() };
+          });
+        } catch (_) {}
+      }
+      return out;
+    }
+    let _satDebounce = null;
+    const satInput = document.getElementById("satPlaceSearch");
+    const satSuggest = document.getElementById("satSuggestBox");
+    satInput.addEventListener("input", () => {
+      clearTimeout(_satDebounce);
+      const q = satInput.value.trim();
+      if (q.length < 2) { satSuggest.style.display = "none"; return; }
+      _satDebounce = setTimeout(async () => {
+        const items = await queryPlaceSuggestions(q);
+        if (!items.length) { satSuggest.style.display = "none"; return; }
+        satSuggest.innerHTML = items.map((it, idx) => `
+          <div class="sat-sug-item" data-idx="${idx}" style="padding:8px 12px; cursor:pointer; border-bottom:1px solid #f1f5f9; font-size:0.83rem;">
+            <div style="font-weight:700; color:#14532d;">📍 ${it.title}</div>
+            <div style="font-size:0.74rem; color:#64748b;">${it.sub}</div>
+          </div>`).join("");
+        satSuggest.style.display = "block";
+        satSuggest.querySelectorAll(".sat-sug-item").forEach(el => {
+          el.onmouseenter = () => el.style.background = "#f0fdf4";
+          el.onmouseleave = () => el.style.background = "#fff";
+          el.onclick = () => {
+            const it = items[+el.dataset.idx];
+            satInput.value = it.sub ? `${it.title}, ${it.sub}` : it.title;
+            selectSatLocation(it.lat, it.lon, satInput.value);
+          };
+        });
+      }, 220);
+    });
+    document.addEventListener("click", e => {
+      if (!satSuggest.contains(e.target) && e.target !== satInput) satSuggest.style.display = "none";
+    });
     async function findSatPlace() {
-      const q = document.getElementById("satPlaceSearch").value.trim();
+      const q = satInput.value.trim();
       const st = document.getElementById("satStatus");
       if (!q) return;
       st.textContent = `Searching "${q}"...`;
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + ", Tamil Nadu, India")}`);
-        const arr = await res.json();
-        if (!arr.length) { st.textContent = `Place "${q}" not found.`; return; }
-        const lat = parseFloat(arr[0].lat), lon = parseFloat(arr[0].lon);
-        satMap.setView([lat, lon], 14);
-        const delta = 0.012;
-        const b = [[lat - delta, lon - delta], [lat + delta, lon + delta]];
-        if (areaRect) satMap.removeLayer(areaRect);
-        areaRect = L.rectangle(b, { color: "#16a34a", weight: 2, fillOpacity: 0.08 }).addTo(satMap);
-        window._customBounds = [lon - delta, lat - delta, lon + delta, lat + delta];
-        document.getElementById("satScorePill").textContent = `${arr[0].display_name.split(",")[0]} — Click Scan Current Map Area`;
-        st.textContent = `Moved map to ${arr[0].display_name.split(",").slice(0,2).join(",")}.`;
-      } catch (e) { st.textContent = `Search error: ${e.message}`; }
+      const items = await queryPlaceSuggestions(q);
+      if (!items.length) { st.textContent = `No place matched "${q}". Try a nearby town or lat,lon.`; return; }
+      const top = items[0];
+      selectSatLocation(top.lat, top.lon, top.sub ? `${top.title}, ${top.sub}` : top.title);
     }
     document.getElementById("findPlaceBtn").onclick = findSatPlace;
-    document.getElementById("satPlaceSearch").addEventListener("keydown", e => { if (e.key === "Enter") findSatPlace(); });
+    satInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); findSatPlace(); } });
     satMap.on("click", e => {
       const delta = 0.012;
       const b = [[e.latlng.lat - delta, e.latlng.lng - delta], [e.latlng.lat + delta, e.latlng.lng + delta]];
