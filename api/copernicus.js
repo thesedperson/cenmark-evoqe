@@ -46,14 +46,18 @@ export default async function handler(req, res) {
 
     const evalscript = `//VERSION=3
 function setup() {
-  return { input: ["B04", "B08", "dataMask"], output: { bands: 4 } };
+  return { input: ["B03", "B04", "B08", "B11", "SCL", "dataMask"], output: { bands: 4 } };
 }
 function evaluatePixel(s) {
+  if (s.dataMask === 0 || s.SCL === 3 || s.SCL === 8 || s.SCL === 9 || s.SCL === 10) return [0, 0, 0, 0];
   let ndvi = (s.B08 - s.B04) / (s.B08 + s.B04 + 0.0001);
-  if (s.dataMask === 0) return [0, 0, 0, 0];
-  if (ndvi < 0.1) return [0.75, 0.55, 0.35, 1];
-  if (ndvi < 0.35) return [0.92, 0.78, 0.25, 1];
-  if (ndvi < 0.55) return [0.45, 0.80, 0.28, 1];
+  let ndwi = (s.B03 - s.B08) / (s.B03 + s.B08 + 0.0001);
+  let ndbi = (s.B11 - s.B08) / (s.B11 + s.B08 + 0.0001);
+  if (s.SCL === 6 || ndwi > 0.02) return [0.12, 0.50, 0.88, 0.92];
+  if (ndbi > -0.02 && ndvi < 0.24 && s.SCL !== 4) return [0.55, 0.58, 0.63, 0.55];
+  if (ndvi < 0.16) return [0.75, 0.55, 0.35, 1];
+  if (ndvi < 0.32) return [0.92, 0.78, 0.25, 1];
+  if (ndvi < 0.52) return [0.45, 0.80, 0.28, 1];
   return [0.08, 0.55, 0.22, 1];
 }`;
 

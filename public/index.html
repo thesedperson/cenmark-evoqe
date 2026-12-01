@@ -495,11 +495,13 @@
           <h3 style="color:var(--green-dark);">Leaflet.js + Nominatim Place Search + Sentinel-2</h3>
           <code class="code-pill">GET /api/copernicus?bbox=west,south,east,north</code>
           <div style="margin-top:12px; display:grid; grid-template-columns:1fr; gap:6px; font-size:0.82rem; background:var(--bg-soft); padding:12px; border-radius:12px; border:1px solid var(--border);">
-            <strong style="color:var(--green-dark);">What the Satellite Colors Mean:</strong>
+            <strong style="color:var(--green-dark);">What the Satellite Colors Mean (NDVI + NDWI + NDBI):</strong>
             <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#148c38;vertical-align:middle;margin-right:6px;"></span><strong>Dark Green:</strong> Dense, very healthy crops</div>
             <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#73cc47;vertical-align:middle;margin-right:6px;"></span><strong>Light Green:</strong> Growing / moderate crops</div>
             <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#ebc740;vertical-align:middle;margin-right:6px;"></span><strong>Yellow:</strong> Thin crops / harvested / dry land</div>
-            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#bf8c59;vertical-align:middle;margin-right:6px;"></span><strong>Brown:</strong> Bare soil / buildings / roads</div>
+            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#bf8c59;vertical-align:middle;margin-right:6px;"></span><strong>Brown:</strong> Bare / ploughed farmland</div>
+            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#1f80e0;vertical-align:middle;margin-right:6px;"></span><strong>Blue:</strong> Rivers, lakes &amp; water tanks (NDWI + SCL)</div>
+            <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#8c94a1;vertical-align:middle;margin-right:6px;"></span><strong>Gray:</strong> Roads &amp; buildings (NDBI built-up mask)</div>
           </div>
           <label style="display:block; margin-top:12px; font-size:0.84rem; font-weight:700;">Overlay Transparency:</label>
           <input type="range" id="satOpacity" min="0" max="1" step="0.05" value="0.72"/>
