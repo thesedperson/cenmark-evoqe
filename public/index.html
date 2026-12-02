@@ -1529,15 +1529,29 @@
           <div class="ppt-slide" data-slide-idx="3">
             
           <div class="card" style="background:linear-gradient(135deg,#f0fdf4 0%,#fffdf8 100%); border-color:#86efac;">
-            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px;">
               <div>
                 <span class="model-tag" id="topCropTag">TNAU Zone + Open-Meteo + GoI APY</span>
                 <h3 style="color:var(--green-dark); font-size:1.1rem; margin-top:4px;" id="topCropHeading">Top Growing Crops in Your Area (Tamil Nadu)</h3>
               </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <select id="topCropDistSelect" style="margin:0; width:auto; min-width:190px; padding:7px 10px;"></select>
-                <button type="button" class="btn btn-outline" id="topCropGpsBtn" style="padding:7px 12px; font-size:0.82rem;">Use GPS</button>
-                <button type="button" class="btn" id="consultTopCropsBtn" style="padding:7px 14px; font-size:0.82rem;">Consult Best Crop (Live)</button>
+              <div class="sort-pills" id="topCropModePills" style="margin:0;">
+                <button type="button" class="pill active" data-mode="by_place" id="modeByPlaceBtn">By Place → Top Crops</button>
+                <button type="button" class="pill" data-mode="by_crop" id="modeByCropBtn">By Crop → Best Places</button>
+              </div>
+            </div>
+            <div id="topCropPlaceControls" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+              <select id="topCropDistSelect" style="margin:0; width:auto; min-width:190px; padding:7px 10px;"></select>
+              <button type="button" class="btn btn-outline" id="topCropGpsBtn" style="padding:7px 12px; font-size:0.82rem;">Use GPS</button>
+              <button type="button" class="btn" id="consultTopCropsBtn" style="padding:7px 14px; font-size:0.82rem;">Consult Best Crop (Live)</button>
+            </div>
+            <div id="topCropByCropControls" style="display:none; margin-bottom:12px;">
+              <div style="font-size:0.8rem; font-weight:700; color:var(--green-dark); margin-bottom:6px;" id="topCropPickLbl">Select a crop (5 examples) to see where it grows best in Tamil Nadu:</div>
+              <div class="sort-pills" id="topCropExamplePills" style="margin:0 0 8px;">
+                <button type="button" class="pill active" data-cid="paddy">🌾 Paddy (நெல்)</button>
+                <button type="button" class="pill" data-cid="banana">🍌 Banana (வாழை)</button>
+                <button type="button" class="pill" data-cid="turmeric">🟡 Turmeric (மஞ்சள்)</button>
+                <button type="button" class="pill" data-cid="chilli">🌶️ Chilli (மிளகாய்)</button>
+                <button type="button" class="pill" data-cid="coconut">🥥 Coconut (தென்னை)</button>
               </div>
             </div>
             <div id="topCropsOut"></div>
@@ -1949,6 +1963,8 @@
 
     // 3b. Top Growing Crops by Place (Tamil Nadu 38 Districts + Live Open-Meteo Suitability)
     let _topCropLiveWx = null;
+    let _topCropMode = "by_place";
+    let _topCropSelectedId = "paddy";
     function scoreDistrictCrop(crop, dist, liveWx) {
       let score = 50 + Math.min(30, (crop.area_share_pct || 10) * 0.65);
       const soils = dist.soil_group_mix_pct || {};
@@ -1964,7 +1980,87 @@
       return Math.max(45, Math.min(99, Math.round(score)));
     }
 
+    function renderBestPlacesForCrop() {
+      const out = document.getElementById("topCropsOut");
+      if (!out) return;
+      const isTa = lang === "ta";
+      const hEl = document.getElementById("topCropHeading");
+      const pickLbl = document.getElementById("topCropPickLbl");
+      if (hEl) hEl.textContent = isTa ? "பயிருக்கு ஏற்ற சிறந்த தமிழக மாவட்டங்கள்" : "Best Places in Tamil Nadu for Selected Crop";
+      if (pickLbl) pickLbl.textContent = isTa ? "5 உதாரண பயிர்களில் ஒன்றைத் தேர்ந்தெடுக்கவும்:" : "Select a crop (5 examples) to see where it grows best in Tamil Nadu:";
+
+      const matches = [];
+      DATA.districts.forEach(d => {
+        const entry = (DATA.tn_top_crops || {})[d.district_id];
+        if (!entry) return;
+        const found = entry.top_crops.find(c => c.crop_id === _topCropSelectedId);
+        if (found) {
+          matches.push({
+            district: d,
+            entry,
+            crop: found,
+            fit_score: scoreDistrictCrop(found, d, null)
+          });
+        }
+      });
+      matches.sort((a, b) => b.fit_score - a.fit_score || b.crop.area_share_pct - a.crop.area_share_pct);
+      const topPlaces = matches.slice(0, 6);
+      if (!topPlaces.length) {
+        out.innerHTML = `<div class="full-out">No matching districts found.</div>`;
+        return;
+      }
+      const best = topPlaces[0];
+      const cropName = isTa ? best.crop.name_ta : `${best.crop.name_en} (${best.crop.name_ta})`;
+      const bestDistName = isTa ? best.district.name_ta : `${best.district.name_en} (${best.district.name_ta})`;
+      const bestZone = isTa ? best.entry.tnau_zone_name_ta : best.entry.tnau_zone_name_en;
+
+      const rowsHtml = topPlaces.map((m, idx) => {
+        const dName = isTa ? m.district.name_ta : `${m.district.name_en} (${m.district.name_ta})`;
+        const zName = isTa ? m.entry.tnau_zone_name_ta : m.entry.tnau_zone_name_en;
+        const topSoil = Object.entries(m.district.soil_group_mix_pct || {}).slice(0, 2).map(([k, v]) => `${k} ${v}%`).join(", ");
+        return `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:${idx === 0 ? "#dcfce7" : "#ffffff"}; border:1px solid ${idx === 0 ? "#86efac" : "#e5e7eb"};">
+          <div>
+            <strong>#${idx + 1} ${dName}</strong>
+            <div style="font-size:0.77rem; color:var(--muted);">${zName} (${m.entry.tnau_zone_code}) • ${isTa ? "மண்" : "Soil"}: ${topSoil} • ${isTa ? "பரப்பளவு" : "Area Share"}: ${m.crop.area_share_pct}%</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; font-weight:700; color:var(--green-dark);">${m.fit_score}% ${isTa ? "பொருத்தம்" : "Fit"}</span>
+            <button type="button" class="pill" style="padding:3px 9px; font-size:0.74rem; border-color:var(--green); color:var(--green-dark);" onclick="window.inspectDistrictFromCrop('${m.district.district_id}')">${isTa ? "மாவட்டம் பார்க்க →" : "View District →"}</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      out.innerHTML = `
+        <div style="padding:10px 12px; border-radius:10px; background:#14532d; color:#fff; margin-bottom:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div style="font-size:0.73rem; text-transform:uppercase; letter-spacing:0.06em; opacity:0.85;">${cropName} — ${isTa ? "மிகச் சிறந்த மாவட்டம்" : "#1 Best Place in Tamil Nadu"}</div>
+            <div style="font-size:1.05rem; font-weight:800;">${bestDistName} • ${best.fit_score}% ${isTa ? "பொருத்தம்" : "Match"}</div>
+          </div>
+          <div style="font-size:0.8rem; opacity:0.92;">${bestZone} • ${best.crop.avg_yield_t_ha} t/ha</div>
+        </div>
+        <div style="display:grid; gap:6px;">${rowsHtml}</div>`;
+    }
+
+    window.inspectDistrictFromCrop = (did) => {
+      if (topCropDist) topCropDist.value = did;
+      _topCropMode = "by_place";
+      document.querySelectorAll("#topCropModePills .pill").forEach(p => p.classList.toggle("active", p.dataset.mode === "by_place"));
+      document.getElementById("topCropPlaceControls").style.display = "flex";
+      document.getElementById("topCropByCropControls").style.display = "none";
+      _topCropLiveWx = null;
+      renderTopCrops(false);
+    };
+
     function renderTopCrops(isLive) {
+      const isTa = lang === "ta";
+      const mPlaceBtn = document.getElementById("modeByPlaceBtn");
+      const mCropBtn = document.getElementById("modeByCropBtn");
+      if (mPlaceBtn) mPlaceBtn.textContent = isTa ? "இடம் → பயிர்கள்" : "By Place → Top Crops";
+      if (mCropBtn) mCropBtn.textContent = isTa ? "பயிர் → சிறந்த இடங்கள்" : "By Crop → Best Places";
+      if (_topCropMode === "by_crop") {
+        renderBestPlacesForCrop();
+        return;
+      }
       const out = document.getElementById("topCropsOut");
       if (!out || !topCropDist) return;
       const d = DATA.districts.find(x => x.district_id === topCropDist.value) || DATA.districts[0];
@@ -1973,7 +2069,6 @@
         out.innerHTML = `<div class="full-out">No district crop profile found.</div>`;
         return;
       }
-      const isTa = lang === "ta";
       const hEl = document.getElementById("topCropHeading");
       const gBtn = document.getElementById("topCropGpsBtn");
       const cBtn = document.getElementById("consultTopCropsBtn");
@@ -2035,6 +2130,21 @@
       renderWater();
       goGlobalSlide(2 + DECK_IDS.indexOf("crops") * 4 + 3);
     };
+
+    document.querySelectorAll("#topCropModePills .pill").forEach(p => p.onclick = () => {
+      document.querySelectorAll("#topCropModePills .pill").forEach(x => x.classList.remove("active"));
+      p.classList.add("active");
+      _topCropMode = p.dataset.mode;
+      document.getElementById("topCropPlaceControls").style.display = _topCropMode === "by_place" ? "flex" : "none";
+      document.getElementById("topCropByCropControls").style.display = _topCropMode === "by_crop" ? "block" : "none";
+      renderTopCrops(_topCropMode === "by_place" && !!_topCropLiveWx);
+    });
+    document.querySelectorAll("#topCropExamplePills .pill").forEach(p => p.onclick = () => {
+      document.querySelectorAll("#topCropExamplePills .pill").forEach(x => x.classList.remove("active"));
+      p.classList.add("active");
+      _topCropSelectedId = p.dataset.cid;
+      renderTopCrops(false);
+    });
 
     if (topCropDist) {
       topCropDist.onchange = () => { _topCropLiveWx = null; renderTopCrops(false); };
