@@ -233,7 +233,7 @@
       <div class="card" style="padding:36px 28px; border-radius:24px; background:radial-gradient(circle at top right, #ecfdf5 0%, #ffffff 70%);">
         <span class="pill-tag">CENMARK.IN • TAMIL NADU SMART FARMING OS</span>
         <h1 style="font-size:clamp(1.7rem, 3.4vw, 2.5rem); color:var(--green-dark); margin:8px 0 10px;">Choose Your Preferred Language<br><span style="font-size:0.78em; color:var(--green);">உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்</span></h1>
-        <p style="color:var(--muted); max-width:540px; margin:0 auto 24px;">Select English or Tamil to launch the 9-feature Smart Agriculture PPT presentation.</p>
+        <p style="color:var(--muted); max-width:540px; margin:0 auto 24px;">Select English or Tamil to launch the 10-feature Smart Agriculture PPT presentation.</p>
         <div class="grid-2" style="gap:16px; max-width:600px; margin:0 auto;">
           <button type="button" id="pickEnBtn" class="card" style="cursor:pointer; text-align:left; border:2px solid var(--green-dark); background:#faf8f3;">
             <span class="model-tag">English</span>
@@ -256,7 +256,7 @@
         <div>
           <span class="pill-tag" data-i18n="hero_tag">CENMARK.IN • TAMIL NADU SMART FARMING OS</span>
           <h1 data-i18n="hero_title">Complete Digital Farming Companion — From Soil to Market</h1>
-          <p data-i18n="hero_sub">9 live agricultural intelligence tools powered by PlantVillage ML, Gemini AI, Copernicus Sentinel-2 satellites, Open-Meteo, Agmarknet mandi feeds, and ICAR soil science.</p>
+          <p data-i18n="hero_sub">10 live agricultural intelligence tools powered by PlantVillage ML, Gemini AI, Copernicus Sentinel-2 satellites, Open-Meteo, Agmarknet mandi feeds, and ICAR soil science.</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
             <button type="button" class="btn" id="startPptBtn" data-i18n="cta_start">Start Presentation →</button>
             <a href="#doctor" class="btn btn-outline" data-i18n="cta0">Scan Leaf Disease</a>
@@ -276,7 +276,7 @@
       </div>
 
       <div style="margin-top:24px;">
-        <div style="font-size:0.82rem; font-weight:800; color:var(--green-dark); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;" data-i18n="feat_dir">Explore All 9 Platform Features</div>
+        <div style="font-size:0.82rem; font-weight:800; color:var(--green-dark); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:10px;" data-i18n="feat_dir">Explore All 10 Platform Features</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:10px;">
           <a href="#news" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
             <span style="font-size:1.25rem;">📰</span>
@@ -313,6 +313,10 @@
           <a href="#water" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
             <span style="font-size:1.25rem;">💧</span>
             <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f9_t">9. Smart Water &amp; Salinity</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f9_s">FAO-56 daily Liters/acre, salt leaching &amp; pump hours.</div></div>
+          </a>
+          <a href="#topcrops" style="text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 2px 8px rgba(20,83,45,0.04);">
+            <span style="font-size:1.25rem;">🌾</span>
+            <div><div style="font-weight:800; color:var(--green-dark); font-size:0.88rem;" data-i18n="f10_t">10. Top Growing Crops (TN)</div><div style="font-size:0.77rem; color:var(--muted);" data-i18n="f10_s">Consult best growing crop by district, TNAU zone &amp; live weather.</div></div>
           </a>
         </div>
       </div>
@@ -908,20 +912,6 @@
           <div class="ppt-slide" data-slide-idx="3">
             
           <div>
-            <div class="card" style="margin-bottom:12px; background:linear-gradient(135deg,#f0fdf4 0%,#fffdf8 100%); border-color:#86efac;">
-              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:10px;">
-                <div>
-                  <span class="model-tag" id="topCropTag">TNAU Zone + Open-Meteo + GoI APY</span>
-                  <h3 style="color:var(--green-dark); font-size:1.05rem; margin-top:4px;" id="topCropHeading">Top Growing Crops in Your Area (Tamil Nadu)</h3>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                  <select id="topCropDistSelect" style="margin:0; width:auto; min-width:190px; padding:7px 10px;"></select>
-                  <button type="button" class="btn btn-outline" id="topCropGpsBtn" style="padding:7px 12px; font-size:0.82rem;">Use GPS</button>
-                  <button type="button" class="btn" id="consultTopCropsBtn" style="padding:7px 14px; font-size:0.82rem;">Consult Best Crop (Live)</button>
-                </div>
-              </div>
-              <div id="topCropsOut"></div>
-            </div>
             <div class="card" style="padding:12px 16px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
               <div class="sort-pills" id="cropCatPills" style="margin:0;">
                 <button class="pill active" data-cat="all">All Crops</button>
@@ -1450,6 +1440,113 @@
       </div>
     </div>
   </section>
+  <section id="topcrops" class="ppt-section alt">
+    <div class="container">
+      <div class="ppt-deck" data-deck="topcrops">
+        <div class="ppt-topbar">
+          <div class="ppt-title-wrap">
+            <span class="deck-num">10</span>
+            <div>
+              <h2 class="sec-title" data-i18n="s10_t">10. Top Growing Crops by Place (Tamil Nadu)</h2>
+              <p class="sec-sub" data-i18n="s10_s">Consult the best growing crop for any of Tamil Nadu's 38 districts using TNAU agro-climatic zones, soil mix, GoI APY stats, and live Open-Meteo weather.</p>
+            </div>
+          </div>
+          <div class="ppt-controls">
+            <div class="slide-tabs" role="tablist">
+              <button type="button" class="slide-tab active" data-slide="0">01 Intro</button>
+              <button type="button" class="slide-tab" data-slide="1">02 Problem &amp; Solution</button>
+              <button type="button" class="slide-tab" data-slide="2">03 Model &amp; API</button>
+              <button type="button" class="slide-tab" data-slide="3">04 Live Tool</button>
+            </div>
+            <div class="slide-arrows">
+              <button type="button" class="arrow-btn prev-slide" aria-label="Previous slide">‹</button>
+              <span class="slide-counter">1 / 4</span>
+              <button type="button" class="arrow-btn next-slide" aria-label="Next slide">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="ppt-progress"><div class="ppt-progress-bar" style="width:25%;"></div></div>
+
+        <div class="ppt-stage">
+          <!-- SLIDE 1: INTRO -->
+          <div class="ppt-slide active" data-slide-idx="0">
+            <div class="slide-intro-grid">
+              <div class="slide-copy">
+                <span class="model-tag gold">38 TN Districts • 7 TNAU Zones • Live Open-Meteo</span>
+                <h3 class="slide-h3">Top Growing Crops by Place (Tamil Nadu)</h3>
+                <ul class="ppt-list"><li>Combines historical district Area, Production & Yield (APY) baselines with live weather suitability.</li><li>Classifies all 38 Tamil Nadu districts into TNAU's 7 Agro-Climatic Zones and dominant soil mixes.</li><li>Auto-detects your nearest district via GPS and lets you load any matching crop into the 120-day plan.</li></ul>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                  <button type="button" class="btn next-slide-inline">Next: Problem &amp; Solution →</button>
+                  <button type="button" class="btn btn-outline jump-live-btn">Try Live Tool (Slide 4)</button>
+                </div>
+              </div>
+              <div class="photo-frame slide-photo">
+                <img src="assets/hero_tn_farm.jpg" alt="Top Growing Crops by Place (Tamil Nadu)"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 2: PROBLEM & SOLUTION -->
+          <div class="ppt-slide" data-slide-idx="1">
+            <div class="grid-2">
+              <div class="card problem-card">
+                <span class="model-tag terra">The Farmer Challenge</span>
+                <h3>Why Traditional Workflows Fail</h3>
+                <ul class="ppt-list"><li>Farmers often plant crops suited for neighboring districts without checking local soil mix or rainfall.</li><li>Static crop tables ignore current temperature spikes or 7-day rainfall anomalies.</li><li>No single offline-ready view connects district history, TNAU zone fit, and live weather.</li></ul>
+              </div>
+              <div class="card solution-card">
+                <span class="model-tag">Cenmark Smart Solution</span>
+                <h3>How This Module Solves It</h3>
+                <ul class="ppt-list"><li>Ranks each district's top crops by historical area share, soil affinity, and TNAU zone rainfall fit.</li><li>Consults Open-Meteo live temperature and 7-day rain forecast to score the #1 best crop right now.</li><li>Works 100% offline with pre-validated TNAU baselines and enriches automatically when online.</li></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 3: ML MODEL / API / OPEN SOURCE -->
+          <div class="ppt-slide" data-slide-idx="2">
+            <div class="card tech-slide-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="model-tag">TNAU Agro-Climatic Zones + Open-Meteo + GoI APY</span>
+                <span class="model-tag gold">38 TN Districts • 7 TNAU Zones</span>
+              </div>
+              <svg class="flow-svg" viewBox="0 0 680 76" aria-hidden="true">
+                <line x1="165" y1="38" x2="255" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <line x1="425" y1="38" x2="515" y2="38" stroke="#86efac" stroke-width="3" stroke-dasharray="6 5" class="flow-line"/>
+                <rect x="10" y="14" width="155" height="48" rx="10" fill="#faf8f3" stroke="#bbf7d0" stroke-width="1.5"/>
+                <text x="87" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#12372a">District / GPS</text>
+                <rect x="255" y="10" width="170" height="56" rx="12" fill="#12372a"/>
+                <text x="340" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">TNAU Zone + Open-Meteo</text>
+                <rect x="515" y="14" width="155" height="48" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="592" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Best Crop + Top 5 Ranked</text>
+              </svg>
+              <ul class="ppt-list"><li>Dataset: tn_38_districts_top_crops.json (TNAU 7 Agro-Climatic Zones + GoI Season & Crop Report).</li><li>Live Consultation: Open-Meteo Forecast API (temperature_2m + 7-day precipitation_sum).</li></ul>
+              <code class="code-pill">FitScore = AreaShareScore + SoilAffinity + RainFit + LiveTempMatch</code>
+              <div class="src-links"><a class="src-chip" href="https://agritech.tnau.ac.in/" target="_blank" rel="noopener">↗ TNAU Agritech Portal</a><a class="src-chip" href="https://data.gov.in/" target="_blank" rel="noopener">↗ Open Government Data (data.gov.in)</a><a class="src-chip" href="https://open-meteo.com/" target="_blank" rel="noopener">↗ Open-Meteo Forecast API</a></div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: LIVE PRACTICAL EXAMPLE -->
+          <div class="ppt-slide" data-slide-idx="3">
+            
+          <div class="card" style="background:linear-gradient(135deg,#f0fdf4 0%,#fffdf8 100%); border-color:#86efac;">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px;">
+              <div>
+                <span class="model-tag" id="topCropTag">TNAU Zone + Open-Meteo + GoI APY</span>
+                <h3 style="color:var(--green-dark); font-size:1.1rem; margin-top:4px;" id="topCropHeading">Top Growing Crops in Your Area (Tamil Nadu)</h3>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <select id="topCropDistSelect" style="margin:0; width:auto; min-width:190px; padding:7px 10px;"></select>
+                <button type="button" class="btn btn-outline" id="topCropGpsBtn" style="padding:7px 12px; font-size:0.82rem;">Use GPS</button>
+                <button type="button" class="btn" id="consultTopCropsBtn" style="padding:7px 14px; font-size:0.82rem;">Consult Best Crop (Live)</button>
+              </div>
+            </div>
+            <div id="topCropsOut"></div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
   <section id="references" class="ppt-section alt">
     <div class="container">
       <h2 class="sec-title" data-i18n="ref_t">All Open-Source Models, APIs &amp; Reference Links</h2>
@@ -1510,7 +1607,7 @@
     let liveMandiPriceMap = {};
 
     // Unified 38-Slide Full-Screen PPT Presentation Controller
-    const DECK_IDS = ["news", "doctor", "helper", "mandi", "crops", "weather", "soil", "satellite", "water"];
+    const DECK_IDS = ["news", "doctor", "helper", "mandi", "crops", "weather", "soil", "satellite", "water", "topcrops"];
     const SLIDES = [
       { type: "lang", id: "langGateSlide", label: "Welcome • Choose Language" },
       { type: "cover", id: "cover", label: "Cover • Cenmark Farming OS" }
@@ -1936,6 +2033,7 @@
       renderCropPills();
       renderCrop(true);
       renderWater();
+      goGlobalSlide(2 + DECK_IDS.indexOf("crops") * 4 + 3);
     };
 
     if (topCropDist) {
@@ -2444,11 +2542,11 @@
         n_crop: "5. Crops & ML", n_wx: "6. Weather", n_soil: "7. Soil", n_sat: "8. Satellite Map", n_wat: "9. Water",
         hero_tag: "CENMARK.IN • TAMIL NADU SMART FARMING OS",
         hero_title: "Complete Digital Farming Companion — From Soil to Market",
-        hero_sub: "9 live agricultural intelligence tools powered by PlantVillage ML, Gemini AI, Copernicus Sentinel-2 satellites, Open-Meteo, Agmarknet mandi feeds, and ICAR soil science.",
+        hero_sub: "10 live agricultural intelligence tools powered by PlantVillage ML, Gemini AI, Copernicus Sentinel-2 satellites, Open-Meteo, Agmarknet mandi feeds, and ICAR soil science.",
         cta0: "Scan Leaf Disease", cta1: "Check Current Market Price", cta2: "Scan Any Map Area",
         kpi1: "✓ 38 TN Districts", kpi2: "✓ 14 TN Crops + Market Price", kpi3: "✓ 100% Real-Time APIs",
         hero_badge: "Cenmark Smart Drip Farm • Tamil Nadu",
-        feat_dir: "Explore All 9 Platform Features",
+        feat_dir: "Explore All 10 Platform Features",
         f1_t: "1. Live Farming News", f1_s: "Latest, Popular, Country & District agri advisories.",
         f2_t: "2. Crop Doctor (ML + AI)", f2_s: "Drag-drop leaf scan with PlantVillage ML & Gemini Vision.",
         f3_t: "3. Farm Doctor (EN / தமிழ்)", f3_s: "Quick-tap bilingual farming Q&A and pest guidance.",
@@ -2458,6 +2556,7 @@
         f7_t: "7. Soil Health & IoT NPK", f7_s: "IoT sensor NPK scoring, ICAR fertilizer & best crops.",
         f8_t: "8. Satellite Field Map", f8_s: "Smart village search + live Copernicus Sentinel-2 NDVI.",
         f9_t: "9. Smart Water & Salinity", f9_s: "FAO-56 daily Liters/acre, salt leaching & pump hours.",
+        f10_t: "10. Top Growing Crops (TN)", f10_s: "Consult best growing crop by district, TNAU zone & live weather.",
         s1_t: "1. Live Farming News & Advisories", s1_s: "Top priority daily updates from Tamil Nadu Agricultural University (TNAU), ICAR, and Ministry of Agriculture.",
         s8_t: "2. Crop Doctor (Deep/ML Classifier + Gemini AI)", s8_s: "Option 1 runs an in-browser Deep/ML lesion-and-chlorosis classifier. Option 2 uses Gemini Vision AI.",
         s9_t: "3. Farm Doctor (English / தமிழ்)", s9_s: "Tap a quick question below or type your own farming question to get instant, simple advice.",
@@ -2467,6 +2566,7 @@
         s7_t: "7. Soil Health & IoT Land Intelligence",
         s5_t: "8. Zoomable Satellite Field Map (Search Any Place)", s5_s: "Search any village, town, or farm (like Google Maps), click on the map, and click 'Scan Current Map Area' to fetch live Copernicus Sentinel-2 greenery.",
         s6_t: "9. Smart Water Saving & Borewell Salinity (FAO-56)",
+        s10_t: "10. Top Growing Crops by Place (Tamil Nadu)", s10_s: "Consult the best growing crop for any of Tamil Nadu's 38 districts using TNAU agro-climatic zones, soil mix, GoI APY stats, and live Open-Meteo weather.",
         btn_news: "Get Live News", btn_mkt: "Get Live Prices", btn_wx: "Get Live Weather",
         foot: "Built for Tamil Nadu Farmers & Investors"
       },
@@ -2475,11 +2575,11 @@
         n_crop: "5. பயிர் & வருமானம்", n_wx: "6. வானிலை", n_soil: "7. மண் வளம்", n_sat: "8. செயற்கைக்கோள் வரைபடம்", n_wat: "9. நீர் மேலாண்மை",
         hero_tag: "CENMARK.IN • தமிழ்நாடு ஸ்மார்ட் விவசாய தளம்",
         hero_title: "மண் முதல் சந்தை வரை — முழுமையான டிஜிட்டல் விவசாய வழிகாட்டி",
-        hero_sub: "PlantVillage ML, Gemini AI, Copernicus Sentinel-2 செயற்கைக்கோள், Open-Meteo வானிலை, Agmarknet சந்தை விலை மற்றும் ICAR மண் அறிவியல் ஆகிய 9 நேரடி கருவிகள்.",
+        hero_sub: "PlantVillage ML, Gemini AI, Copernicus Sentinel-2 செயற்கைக்கோள், Open-Meteo வானிலை, Agmarknet சந்தை விலை மற்றும் ICAR மண் அறிவியல் ஆகிய 10 நேரடி கருவிகள்.",
         cta0: "இலை நோய் பரிசோதனை", cta1: "நேரடி சந்தை விலை பார்க்க", cta2: "செயற்கைக்கோள் நிலம் பார்க்க",
         kpi1: "✓ 38 தமிழக மாவட்டங்கள்", kpi2: "✓ 14 பயிர்கள் + நேரடி விலை", kpi3: "✓ 100% நேரடி API தகவல்கள்",
         hero_badge: "சென்மார்க் சொட்டுநீர் பண்ணை • தமிழ்நாடு",
-        feat_dir: "அனைத்து 9 விவசாய வசதிகளையும் பார்க்க",
+        feat_dir: "அனைத்து 10 விவசாய வசதிகளையும் பார்க்க",
         f1_t: "1. நேரடி விவசாய செய்திகள்", f1_s: "சமீபத்திய, நாடு மற்றும் மாவட்ட அளவிலான செய்திகள்.",
         f2_t: "2. பயிர் நோய் மருத்துவர்", f2_s: "இலை புகைப்படம் மூலம் ML & AI நோய் கண்டறிதல்.",
         f3_t: "3. பண்ணை மருத்துவர் (தமிழ்/EN)", f3_s: "உடனடி விவசாய கேள்வி-பதில் மற்றும் பூச்சி ஆலோசனை.",
@@ -2489,7 +2589,9 @@
         f7_t: "7. மண் வளம் & IoT NPK", f7_s: "IoT NPK பரிசோதனை, ICAR உர அளவு & ஏற்ற பயிர்கள்.",
         f8_t: "8. செயற்கைக்கோள் வரைபடம்", f8_s: "கிராமம் தேடல் + நேரடி Sentinel-2 பசுமை (NDVI).",
         f9_t: "9. நீர் சேமிப்பு & உப்புத்தன்மை", f9_s: "FAO-56 தினசரி நீர் அளவு & போர்வெல் பம்ப் நேரம்.",
+        f10_t: "10. சிறந்த பயிர்கள் (தமிழ்நாடு)", f10_s: "மாவட்டம், TNAU மண்டலம் & நேரடி வானிலை அடிப்படையில் சிறந்த பயிர்.",
         s1_t: "1. நேரடி விவசாய செய்திகள் & அறிவிப்புகள்", s1_s: "TNAU, ICAR மற்றும் வேளாண் அமைச்சகத்தின் தினசரி முக்கிய அறிவிப்புகள்.",
+        s10_t: "10. உங்கள் பகுதியில் அதிகம் விளையும் பயிர்கள் (தமிழ்நாடு)", s10_s: "38 தமிழக மாவட்டங்களுக்கும் TNAU மண்டலம், மண் வளம் & நேரடி வானிலை மூலம் சிறந்த பயிர் ஆலோசனை.",
         s8_t: "2. பயிர் நோய் மருத்துவர் (ML + Gemini AI)", s8_s: "விருப்பம் 1: இலை நோய் ML கணிப்பான். விருப்பம் 2: Gemini AI விரிவான ஆலோசனை.",
         s9_t: "3. பண்ணை மருத்துவர் (தமிழ் / English)", s9_s: "கீழே உள்ள கேள்விகளைத் தட்டவும் அல்லது உங்கள் விவசாய கேள்வியை எழுதவும்.",
         s2_t: "4. தற்போதைய சந்தை விலைகள்", s2_s: "மாவட்டம் மற்றும் காய்கறி வாரியாக நேரடி Agmarknet விலையைப் பார்க்கவும்.",
