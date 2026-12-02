@@ -940,9 +940,10 @@
               </div>
               <div class="card">
                 <span class="model-tag" data-i18n="p_tag">Revenue Analysis Predictor</span>
-                <label style="font-weight:700; display:block;" data-i18n="lbl_acres">Your Farm Size (Acres):</label>
-                <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
-                  <input type="number" id="acresInput" value="5" min="1" max="500" style="margin:0; flex:1;"/>
+                <label style="font-weight:700; display:block;" data-i18n="lbl_acres">Your Farm Size (Acres) &amp; District:</label>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                  <input type="number" id="acresInput" value="5" min="1" max="500" style="margin:0; width:90px;"/>
+                  <select id="cropDistSelect" style="margin:0; flex:1; min-width:160px; padding:8px 10px;"></select>
                   <button class="btn" id="predictCropBtn">Predict ML Harvest &amp; Income</button>
                 </div>
                 <div id="roiOutput"></div>
@@ -1807,9 +1808,10 @@
     const satDist = document.getElementById("satDistSelect");
     const mandiDist = document.getElementById("mandiDistSelect");
     const topCropDist = document.getElementById("topCropDistSelect");
+    const cropDist = document.getElementById("cropDistSelect");
     DATA.districts.forEach(d => {
       const txt = `${d.name_en} (${d.name_ta})`;
-      [wxDist, soilDist, satDist, topCropDist].forEach(sel => {
+      [wxDist, soilDist, satDist, topCropDist, cropDist].forEach(sel => {
         if (!sel) return;
         const o = document.createElement("option");
         o.value = d.district_id; o.textContent = txt;
@@ -1925,17 +1927,36 @@
       renderCrop();
     };
 
+    // FAO-33 Yield Response Factor (Ky) & ICAR-CIPHET Post-Harvest / Avg Bad Growth Loss (%)
+    const FAO33_KY = {
+      banana: 1.25, sugarcane: 1.20, tomato: 1.05, chilli: 0.90, cotton: 0.85,
+      coconut: 0.85, brinjal: 1.00, okra: 1.00, watermelon: 1.10, papaya: 1.10,
+      grapes: 0.85, pomegranate: 0.80, turmeric: 1.10, onion: 1.10
+    };
+    const ICAR_BAD_GROWTH_PCT = { veg: 9, fruit: 10, cash: 5 };
+
     function renderCrop(showPrediction) {
       const c = DATA.crops14.find(x => x.crop_id === activeCrop) || DATA.crops14[0];
       const acres = Math.max(1, +document.getElementById("acresInput").value || 1);
-      const d = DATA.districts.find(x => x.district_id === wxDist.value) || DATA.districts[0];
+      const distId = (cropDist && cropDist.value) || wxDist.value;
+      const d = DATA.districts.find(x => x.district_id === distId) || DATA.districts[0];
       const mlFactor = d.indicative_annual_rain_mm >= 900 ? 1.04 : 0.96;
       const liveKey = Object.keys(liveMandiPriceMap).find(k => k.includes(c.crop_id) || c.name_en.toLowerCase().includes(k));
       const unitPrice = liveKey ? liveMandiPriceMap[liveKey] : c.indicative_price_inr_per_unit;
       const priceSrc = liveKey ? `Live Agmarknet Market (₹${unitPrice.toFixed(1)}/kg)` : `Reference Baseline (₹${unitPrice}/kg — click Get Live Prices above for live rate)`;
       const totalDays = cropTotalDays(c);
       const dripYield = Math.round(c.expected_yield_per_acre.value * acres * (1 + c.drip_evidence.yield_gain_pct / 100) * mlFactor);
-      const rev = Math.round(dripYield * unitPrice);
+      const grossRev = Math.round(dripYield * unitPrice);
+
+      // Rainfall deficit cut (FAO-33 Ky vs TN IMD 945mm annual normal, mitigated 60% by drip)
+      const ky = FAO33_KY[c.crop_id] || 1.0;
+      const rainMm = d.indicative_annual_rain_mm || 945;
+      const rainDeficitRatio = rainMm < 945 ? (945 - rainMm) / 945 : 0;
+      const rainCutPct = Math.min(18, Math.round(rainDeficitRatio * ky * 40));
+      const badGrowthPct = ICAR_BAD_GROWTH_PCT[CROP_CATS[c.crop_id] || "veg"] || 8;
+      const rainCutInr = Math.round(grossRev * (rainCutPct / 100));
+      const badGrowthInr = Math.round((grossRev - rainCutInr) * (badGrowthPct / 100));
+      const netRev = Math.max(0, grossRev - rainCutInr - badGrowthInr);
 
       document.getElementById("cropImg").src = cropPhotoForId(c.crop_id);
       document.getElementById("cropBadge").textContent = `${c.name_en} (${c.name_ta}) • ${totalDays} Days`;
@@ -1947,12 +1968,17 @@
         </p>`;
       const predBox = showPrediction
         ? `<div class="full-out" style="background:#f0fdf4; border-color:#86efac;">
-            <strong>ML Prediction (${d.name_en} Climate × ${mlFactor}x):</strong><br>
+            <strong>ML Prediction (${d.name_en} • ${rainMm} mm/yr • Climate × ${mlFactor}x):</strong><br>
             <strong>Price Source:</strong> ${priceSrc}<br>
             <strong>${acres} Acres Est. Harvest:</strong> ${dripYield.toLocaleString("en-IN")} ${c.expected_yield_per_acre.unit} (in ~${totalDays} days)<br>
-            <strong>Predicted Gross Income:</strong> <span style="color:var(--green); font-size:1.25rem; font-weight:800;">₹${rev.toLocaleString("en-IN")}</span>
+            <strong>Gross Potential Income:</strong> ₹${grossRev.toLocaleString("en-IN")}<br>
+            <div style="margin:6px 0; padding:6px 8px; border-radius:8px; background:#fff7ed; border:1px solid #fed7aa; font-size:0.8rem; color:#9a3412;">
+              <div>• <strong>Rainfall Deficit Cut (FAO-33 K<sub>y</sub>=${ky}):</strong> -${rainCutPct}% (−₹${rainCutInr.toLocaleString("en-IN")})</div>
+              <div>• <strong>Avg. Bad Growth &amp; Post-Harvest Loss (ICAR-CIPHET):</strong> -${badGrowthPct}% (−₹${badGrowthInr.toLocaleString("en-IN")})</div>
+            </div>
+            <strong>Risk-Adjusted Net Income:</strong> <span style="color:var(--green); font-size:1.25rem; font-weight:800;">₹${netRev.toLocaleString("en-IN")}</span>
           </div>`
-        : `<div class="full-out" style="color:var(--muted);">Enter farm size and click <strong>Predict ML Harvest &amp; Income</strong> above to run the live market + ML yield prediction.</div>`;
+        : `<div class="full-out" style="color:var(--muted);">Enter farm size, select your district, and click <strong>Predict ML Harvest &amp; Income</strong> above to run the FAO-33 + ICAR-CIPHET risk-adjusted prediction.</div>`;
       document.getElementById("roiOutput").innerHTML = `
         <div class="bar-wrap"><div class="bar-head"><span>Extra Harvest with Drip</span><span>+${c.drip_evidence.yield_gain_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, c.drip_evidence.yield_gain_pct)}%"></div></div></div>
         <div class="bar-wrap"><div class="bar-head"><span>Water Saved</span><span>${c.drip_evidence.water_saving_pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${c.drip_evidence.water_saving_pct}%"></div></div></div>
@@ -1960,6 +1986,7 @@
     }
     document.getElementById("predictCropBtn").onclick = () => renderCrop(true);
     document.getElementById("acresInput").oninput = () => renderCrop(true);
+    if (cropDist) cropDist.onchange = () => renderCrop(true);
 
     // 3b. Top Growing Crops by Place (Tamil Nadu 38 Districts + Live Open-Meteo Suitability)
     let _topCropLiveWx = null;
